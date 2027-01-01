@@ -1,0 +1,417 @@
+# Regulatory and business steps (plan §6.7). The ONLY place for legal facts like
+# thresholds and fees (hard rule 4). The rules engine (engine.py) decides which
+# of these apply to a profile; the LLM only explains them.
+#
+# ⚠️ Every rule is `verified: false` until a team member checks it against `source_url`
+#    and sets `verified: true`. While false, the bot tells her to confirm on the official
+#    site. The hi/kn text was machine-written: ask native speakers to check it.
+#
+# Format of one rule:
+#   id, stage (establish|comply|sell|grow), order (sort order inside the stage)
+#   type: legal (default) | advice   — advice = good practice, not a legal requirement
+#   title / summary: {en, hi, kn}   — titles ≤ 24 characters (WhatsApp list rows)
+#   when:    {field: {operator: value}}  ALL must match ({} = always)
+#   any_of:  [{...}, {...}]              optional: at least ONE block must fully match
+#   unless:  {field: {operator: value}}  the rule is skipped if ANY of these matches
+#   docs_needed: keys with labels in app/i18n/strings.py (doc_<key>)
+#   portal_url, source_url, source_title, source_ids (ids in knowledge/sources.yaml, Phase 5)
+#   verified, depends_on (ordering hint), due_in_days (sets the task's due date)
+# Operators: eq, in, lt, lte, gt, gte, contains, is_true, is_false.
+# Fields: any business profile field, plus yearly_turnover_rs (= monthly_sales_rs × 12).
+# A missing profile field never matches.
+
+# ------------------------------------------------------------------ establish
+
+- id: aadhaar
+  stage: establish
+  order: 5
+  type: advice
+  title:
+    en: "Get an Aadhaar card"
+    hi: "आधार कार्ड बनवाएँ"
+    kn: "ಆಧಾರ್ ಕಾರ್ಡ್ ಮಾಡಿಸಿ"
+  summary:
+    en: "Most business registrations use Aadhaar. You can enrol for free at an Aadhaar centre near you."
+    hi: "ज़्यादातर बिज़नेस रजिस्ट्रेशन में आधार लगता है। पास के आधार केंद्र पर मुफ़्त में बनवा सकती हैं।"
+    kn: "ಹೆಚ್ಚಿನ ವ್ಯಾಪಾರ ನೋಂದಣಿಗಳಿಗೆ ಆಧಾರ್ ಬೇಕು. ಹತ್ತಿರದ ಆಧಾರ್ ಕೇಂದ್ರದಲ್ಲಿ ಉಚಿತವಾಗಿ ಮಾಡಿಸಬಹುದು."
+  when:
+    has_aadhaar: {is_false: true}
+  docs_needed: [address_proof, id_proof]
+  portal_url: "https://uidai.gov.in"
+  source_url: "https://uidai.gov.in"
+  source_title: "UIDAI (Aadhaar)"
+  source_ids: [uidai_enrolment]
+  verified: false
+
+- id: bank_account
+  stage: establish
+  order: 10
+  type: advice
+  title:
+    en: "Open a bank account"
+    hi: "बैंक खाता खोलें"
+    kn: "ಬ್ಯಾಂಕ್ ಖಾತೆ ತೆರೆಯಿರಿ"
+  summary:
+    en: "A bank account in your own name is needed for loans, schemes and online payments. Under Jan Dhan Yojana you can open a basic account with zero balance."
+    hi: "लोन, योजनाओं और ऑनलाइन पेमेंट के लिए अपने नाम का बैंक खाता चाहिए। जन धन योजना में ज़ीरो बैलेंस वाला खाता खुल सकता है।"
+    kn: "ಸಾಲ, ಯೋಜನೆಗಳು ಮತ್ತು ಆನ್‌ಲೈನ್ ಪಾವತಿಗಳಿಗೆ ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿ ಬ್ಯಾಂಕ್ ಖಾತೆ ಬೇಕು. ಜನ್ ಧನ್ ಯೋಜನೆಯಲ್ಲಿ ಶೂನ್ಯ ಬ್ಯಾಲೆನ್ಸ್ ಖಾತೆ ತೆರೆಯಬಹುದು."
+  when:
+    has_bank_account: {is_false: true}
+  docs_needed: [aadhaar, photo]
+  portal_url: "https://pmjdy.gov.in"
+  source_url: "https://pmjdy.gov.in"
+  source_title: "Pradhan Mantri Jan Dhan Yojana"
+  source_ids: [pmjdy]
+  verified: false
+
+- id: pan
+  stage: establish
+  order: 20
+  title:
+    en: "Get a PAN card"
+    hi: "पैन कार्ड बनवाएँ"
+    kn: "ಪ್ಯಾನ್ ಕಾರ್ಡ್ ಮಾಡಿಸಿ"
+  summary:
+    en: "PAN is your tax ID and is needed for Udyam registration. If your Aadhaar is linked to your mobile, you can get a free instant e-PAN on the Income Tax website."
+    hi: "पैन आपका टैक्स पहचान नंबर है, उद्यम रजिस्ट्रेशन में लगता है। अगर आधार मोबाइल से जुड़ा है, तो इनकम टैक्स वेबसाइट पर मुफ़्त ई-पैन तुरंत मिल सकता है।"
+    kn: "ಪ್ಯಾನ್ ನಿಮ್ಮ ತೆರಿಗೆ ಗುರುತು ಸಂಖ್ಯೆ, ಉದ್ಯಮ್ ನೋಂದಣಿಗೆ ಬೇಕು. ಆಧಾರ್ ಮೊಬೈಲ್‌ಗೆ ಜೋಡಣೆಯಾಗಿದ್ದರೆ, ಆದಾಯ ತೆರಿಗೆ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಉಚಿತ ಇ-ಪ್ಯಾನ್ ತಕ್ಷಣ ಸಿಗಬಹುದು."
+  when:
+    has_pan: {is_false: true}
+  docs_needed: [aadhaar, mobile_linked_to_aadhaar]
+  portal_url: "https://www.incometax.gov.in"
+  source_url: "https://www.incometax.gov.in"
+  source_title: "Income Tax Department (Instant e-PAN)"
+  source_ids: [income_tax_epan]
+  verified: false
+  depends_on: [aadhaar]
+
+- id: udyam
+  stage: establish
+  order: 30
+  title:
+    en: "Udyam Registration"
+    hi: "उद्यम रजिस्ट्रेशन"
+    kn: "ಉದ್ಯಮ್ ನೋಂದಣಿ"
+  summary:
+    en: "Udyam is the government's free registration for small businesses (MSMEs). It is done online with your Aadhaar and PAN, and helps you get loans and schemes."
+    hi: "उद्यम छोटे व्यापारों (MSME) के लिए सरकार का मुफ़्त रजिस्ट्रेशन है। यह आधार और पैन से ऑनलाइन होता है, और लोन व योजनाओं में मदद करता है।"
+    kn: "ಉದ್ಯಮ್ ಸಣ್ಣ ವ್ಯಾಪಾರಗಳಿಗೆ (MSME) ಸರ್ಕಾರದ ಉಚಿತ ನೋಂದಣಿ. ಆಧಾರ್ ಮತ್ತು ಪ್ಯಾನ್ ಮೂಲಕ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಮಾಡಬಹುದು, ಸಾಲ ಮತ್ತು ಯೋಜನೆಗಳಿಗೆ ಸಹಾಯಕ."
+  when: {}
+  unless:
+    existing_registrations: {contains: udyam}
+  docs_needed: [aadhaar, mobile_linked_to_aadhaar, pan, bank_details, business_address]
+  portal_url: "https://udyamregistration.gov.in"
+  source_url: "https://udyamregistration.gov.in"
+  source_title: "Udyam Registration portal (Ministry of MSME)"
+  source_ids: [udyam_portal]
+  verified: false
+  depends_on: [aadhaar, pan, bank_account]
+  due_in_days: 14
+
+# ------------------------------------------------------------------ comply
+
+- id: fssai_basic
+  stage: comply
+  order: 10
+  title:
+    en: "FSSAI Basic Registration"
+    hi: "FSSAI बेसिक रजिस्ट्रेशन"
+    kn: "FSSAI ಮೂಲ ನೋಂದಣಿ"
+  summary:
+    en: "FSSAI (Food Safety and Standards Authority of India) registration is needed to sell food. Basic Registration is for small food businesses with yearly sales up to ₹12 lakh. The fee is about ₹100 per year."
+    hi: "खाने का सामान बेचने के लिए FSSAI (भारतीय खाद्य सुरक्षा प्राधिकरण) रजिस्ट्रेशन चाहिए। ₹12 लाख तक की सालाना बिक्री वाले छोटे व्यापार के लिए बेसिक रजिस्ट्रेशन है। फ़ीस लगभग ₹100 प्रति वर्ष है।"
+    kn: "ಆಹಾರ ಮಾರಾಟಕ್ಕೆ FSSAI (ಭಾರತೀಯ ಆಹಾರ ಸುರಕ್ಷತಾ ಪ್ರಾಧಿಕಾರ) ನೋಂದಣಿ ಬೇಕು. ವರ್ಷಕ್ಕೆ ₹12 ಲಕ್ಷದವರೆಗೆ ಮಾರಾಟ ಇರುವ ಸಣ್ಣ ವ್ಯಾಪಾರಕ್ಕೆ ಮೂಲ ನೋಂದಣಿ. ಶುಲ್ಕ ವರ್ಷಕ್ಕೆ ಸುಮಾರು ₹100."
+  when:
+    category: {eq: food}
+    yearly_turnover_rs: {lte: 1200000}
+  unless:
+    existing_registrations: {contains: fssai}
+  docs_needed: [photo, id_proof, address_proof, product_list]
+  portal_url: "https://foscos.fssai.gov.in"
+  source_url: "https://foscos.fssai.gov.in"
+  source_title: "FSSAI FoSCoS portal"
+  source_ids: [fssai_licensing_regs]
+  verified: false
+  due_in_days: 30
+
+- id: fssai_state
+  stage: comply
+  order: 10
+  title:
+    en: "FSSAI State Licence"
+    hi: "FSSAI राज्य लाइसेंस"
+    kn: "FSSAI ರಾಜ್ಯ ಪರವಾನಗಿ"
+  summary:
+    en: "FSSAI (Food Safety and Standards Authority of India) licence is needed to sell food. If yearly sales are more than ₹12 lakh (up to ₹20 crore), a State Licence is needed instead of Basic Registration."
+    hi: "खाने का सामान बेचने के लिए FSSAI (भारतीय खाद्य सुरक्षा प्राधिकरण) लाइसेंस चाहिए। सालाना बिक्री ₹12 लाख से ज़्यादा (₹20 करोड़ तक) हो, तो बेसिक की जगह राज्य लाइसेंस चाहिए।"
+    kn: "ಆಹಾರ ಮಾರಾಟಕ್ಕೆ FSSAI (ಭಾರತೀಯ ಆಹಾರ ಸುರಕ್ಷತಾ ಪ್ರಾಧಿಕಾರ) ಪರವಾನಗಿ ಬೇಕು. ವಾರ್ಷಿಕ ಮಾರಾಟ ₹12 ಲಕ್ಷಕ್ಕಿಂತ ಹೆಚ್ಚು (₹20 ಕೋಟಿವರೆಗೆ) ಇದ್ದರೆ, ಮೂಲ ನೋಂದಣಿಯ ಬದಲು ರಾಜ್ಯ ಪರವಾನಗಿ ಬೇಕು."
+  when:
+    category: {eq: food}
+    yearly_turnover_rs: {gt: 1200000, lte: 200000000}
+  unless:
+    existing_registrations: {contains: fssai}
+  docs_needed: [photo, id_proof, address_proof, product_list]
+  portal_url: "https://foscos.fssai.gov.in"
+  source_url: "https://foscos.fssai.gov.in"
+  source_title: "FSSAI FoSCoS portal"
+  source_ids: [fssai_licensing_regs]
+  verified: false
+  due_in_days: 30
+
+- id: fssai_central
+  stage: comply
+  order: 10
+  title:
+    en: "FSSAI Central Licence"
+    hi: "FSSAI केंद्रीय लाइसेंस"
+    kn: "FSSAI ಕೇಂದ್ರ ಪರವಾನಗಿ"
+  summary:
+    en: "FSSAI (Food Safety and Standards Authority of India) licence is needed to sell food. Above ₹20 crore yearly sales, a Central Licence is needed."
+    hi: "खाने का सामान बेचने के लिए FSSAI (भारतीय खाद्य सुरक्षा प्राधिकरण) लाइसेंस चाहिए। ₹20 करोड़ से ज़्यादा सालाना बिक्री पर केंद्रीय लाइसेंस चाहिए।"
+    kn: "ಆಹಾರ ಮಾರಾಟಕ್ಕೆ FSSAI (ಭಾರತೀಯ ಆಹಾರ ಸುರಕ್ಷತಾ ಪ್ರಾಧಿಕಾರ) ಪರವಾನಗಿ ಬೇಕು. ವಾರ್ಷಿಕ ಮಾರಾಟ ₹20 ಕೋಟಿಗಿಂತ ಹೆಚ್ಚಿದ್ದರೆ ಕೇಂದ್ರ ಪರವಾನಗಿ ಬೇಕು."
+  when:
+    category: {eq: food}
+    yearly_turnover_rs: {gt: 200000000}
+  unless:
+    existing_registrations: {contains: fssai}
+  docs_needed: [photo, id_proof, address_proof, product_list]
+  portal_url: "https://foscos.fssai.gov.in"
+  source_url: "https://foscos.fssai.gov.in"
+  source_title: "FSSAI FoSCoS portal"
+  source_ids: [fssai_licensing_regs]
+  verified: false
+  due_in_days: 30
+
+- id: food_label_rules
+  stage: comply
+  order: 20
+  title:
+    en: "Food label rules"
+    hi: "फ़ूड लेबल के नियम"
+    kn: "ಆಹಾರ ಲೇಬಲ್ ನಿಯಮಗಳು"
+  summary:
+    en: "Packed food must have a label with the product name, ingredients, net quantity, veg/non-veg mark, date, best-before, your FSSAI number and your address, as per the FSSAI labelling rules."
+    hi: "पैक किए खाने पर लेबल ज़रूरी है: नाम, सामग्री, वज़न, शाकाहारी/मांसाहारी निशान, तारीख़, कब तक अच्छा है, FSSAI नंबर और आपका पता, FSSAI लेबलिंग नियमों के अनुसार।"
+    kn: "ಪ್ಯಾಕ್ ಮಾಡಿದ ಆಹಾರಕ್ಕೆ ಲೇಬಲ್ ಬೇಕು: ಹೆಸರು, ಪದಾರ್ಥಗಳು, ತೂಕ, ಸಸ್ಯಾಹಾರಿ/ಮಾಂಸಾಹಾರಿ ಗುರುತು, ದಿನಾಂಕ, ಬಳಕೆಯ ಅವಧಿ, FSSAI ಸಂಖ್ಯೆ ಮತ್ತು ನಿಮ್ಮ ವಿಳಾಸ, FSSAI ಲೇಬಲ್ ನಿಯಮಗಳ ಪ್ರಕಾರ."
+  when:
+    category: {eq: food}
+  docs_needed: [product_list]
+  portal_url: "https://www.fssai.gov.in"
+  source_url: "https://www.fssai.gov.in"
+  source_title: "FSSAI Labelling and Display Regulations, 2020"
+  source_ids: [fssai_labelling_regs]
+  verified: false
+  depends_on: [fssai_basic, fssai_state, fssai_central]
+
+- id: legal_metrology_label
+  stage: comply
+  order: 30
+  title:
+    en: "Packet details & MRP"
+    hi: "पैकेट की जानकारी (MRP)"
+    kn: "ಪ್ಯಾಕೆಟ್ ವಿವರ (MRP)"
+  summary:
+    en: "Packed goods sold in shops or online must show your name and address, net quantity, MRP (including all taxes), month and year of packing, and a customer care contact, as per the Legal Metrology (Packaged Commodities) Rules."
+    hi: "दुकान या ऑनलाइन बिकने वाले पैक सामान पर आपका नाम-पता, वज़न, MRP (सभी टैक्स सहित), पैकिंग का महीना-साल और ग्राहक सहायता नंबर होना चाहिए (लीगल मेट्रोलॉजी पैकेज्ड कमोडिटी नियम)।"
+    kn: "ಅಂಗಡಿ ಅಥವಾ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಮಾರುವ ಪ್ಯಾಕ್ ಮಾಡಿದ ವಸ್ತುಗಳ ಮೇಲೆ ನಿಮ್ಮ ಹೆಸರು-ವಿಳಾಸ, ತೂಕ, MRP (ಎಲ್ಲಾ ತೆರಿಗೆ ಸೇರಿ), ಪ್ಯಾಕಿಂಗ್ ತಿಂಗಳು-ವರ್ಷ ಮತ್ತು ಗ್ರಾಹಕ ಸಹಾಯ ಸಂಖ್ಯೆ ಇರಬೇಕು (ಲೀಗಲ್ ಮೆಟ್ರಾಲಜಿ ನಿಯಮಗಳು)."
+  when: {}
+  any_of:
+    - category: {in: [food, cosmetics_soap]}
+    - sells_where: {in: [shops, marketplace]}
+    - goals: {contains: sell_online}
+  docs_needed: []
+  portal_url: "https://consumeraffairs.nic.in"
+  source_url: "https://consumeraffairs.nic.in"
+  source_title: "Legal Metrology (Packaged Commodities) Rules, 2011"
+  source_ids: [legal_metrology_pc_rules]
+  verified: false
+
+- id: gst_check
+  stage: comply
+  order: 40
+  title:
+    en: "Check if you need GST"
+    hi: "GST चाहिए या नहीं, जानें"
+    kn: "GST ಬೇಕೇ ಎಂದು ತಿಳಿಯಿರಿ"
+  summary:
+    en: "GST (Goods and Services Tax) registration depends on your situation. It is needed if yearly sales of goods cross ₹40 lakh (lower in some states), or if you sell goods to other states. Selling on online marketplaces may also need GST, though small sellers have some exemptions. Check which applies to you before you register."
+    hi: "GST (वस्तु एवं सेवा कर) रजिस्ट्रेशन आपकी स्थिति पर निर्भर है। सामान की सालाना बिक्री ₹40 लाख से ज़्यादा हो (कुछ राज्यों में कम), या आप दूसरे राज्यों में सामान बेचें, तो ज़रूरी है। ऑनलाइन मार्केटप्लेस पर बेचने में भी GST लग सकता है, पर छोटे विक्रेताओं को कुछ छूट है। रजिस्टर करने से पहले जाँच लें।"
+    kn: "GST (ಸರಕು ಮತ್ತು ಸೇವಾ ತೆರಿಗೆ) ನೋಂದಣಿ ನಿಮ್ಮ ಪರಿಸ್ಥಿತಿಯನ್ನು ಅವಲಂಬಿಸಿದೆ. ವಾರ್ಷಿಕ ಸರಕು ಮಾರಾಟ ₹40 ಲಕ್ಷ ದಾಟಿದರೆ (ಕೆಲವು ರಾಜ್ಯಗಳಲ್ಲಿ ಕಡಿಮೆ), ಅಥವಾ ಬೇರೆ ರಾಜ್ಯಗಳಿಗೆ ಮಾರಿದರೆ ಬೇಕು. ಆನ್‌ಲೈನ್ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಮಾರಲೂ GST ಬೇಕಾಗಬಹುದು, ಆದರೆ ಸಣ್ಣ ಮಾರಾಟಗಾರರಿಗೆ ಕೆಲವು ವಿನಾಯಿತಿಗಳಿವೆ. ನೋಂದಣಿಗೂ ಮೊದಲು ಪರಿಶೀಲಿಸಿ."
+  when: {}
+  any_of:
+    - yearly_turnover_rs: {gte: 4000000}
+    - sells_outside_state: {is_true: true}
+    - sells_where: {contains: marketplace}
+    - goals: {contains: sell_online}
+  unless:
+    existing_registrations: {contains: gst}
+  docs_needed: [pan, aadhaar, bank_details, business_address, photo]
+  portal_url: "https://www.gst.gov.in"
+  source_url: "https://cbic-gst.gov.in"
+  source_title: "CBIC – GST registration"
+  source_ids: [gst_registration_cbic, gst_registration_guide]
+  verified: false
+  depends_on: [pan]
+  due_in_days: 30
+
+- id: cosmetics_note
+  stage: comply
+  order: 50
+  title:
+    en: "Soap & cosmetics rules"
+    hi: "साबुन/कॉस्मेटिक नियम"
+    kn: "ಸೋಪು/ಸೌಂದರ್ಯವರ್ಧಕ ನಿಯಮ"
+  summary:
+    en: "Making and selling soap or cosmetics can need a licence under the Cosmetics Rules, 2020, from your state's licensing authority. The rules depend on the exact product, so check the official CDSCO site or ask the state drugs control office."
+    hi: "साबुन या कॉस्मेटिक बनाने और बेचने के लिए कॉस्मेटिक नियम 2020 के तहत राज्य की लाइसेंसिंग अथॉरिटी से लाइसेंस लग सकता है। नियम आपके सामान पर निर्भर हैं, इसलिए CDSCO की वेबसाइट या राज्य के ड्रग कंट्रोल ऑफ़िस से पूछें।"
+    kn: "ಸೋಪು ಅಥವಾ ಸೌಂದರ್ಯವರ್ಧಕ ತಯಾರಿಕೆ ಮತ್ತು ಮಾರಾಟಕ್ಕೆ ಕಾಸ್ಮೆಟಿಕ್ಸ್ ನಿಯಮಗಳು 2020ರ ಅಡಿ ರಾಜ್ಯ ಪರವಾನಗಿ ಪ್ರಾಧಿಕಾರದಿಂದ ಪರವಾನಗಿ ಬೇಕಾಗಬಹುದು. ನಿಯಮಗಳು ನಿಮ್ಮ ಉತ್ಪನ್ನವನ್ನು ಅವಲಂಬಿಸಿವೆ, ಆದ್ದರಿಂದ CDSCO ವೆಬ್‌ಸೈಟ್ ಅಥವಾ ರಾಜ್ಯ ಔಷಧ ನಿಯಂತ್ರಣ ಕಚೇರಿಯಲ್ಲಿ ಕೇಳಿ."
+  when:
+    category: {eq: cosmetics_soap}
+  docs_needed: []
+  portal_url: "https://cdsco.gov.in"
+  source_url: "https://cdsco.gov.in"
+  source_title: "CDSCO – Cosmetics Rules, 2020"
+  source_ids: [cdsco_cosmetics_rules]
+  verified: false
+
+# ------------------------------------------------------------------ sell
+
+- id: product_photos
+  stage: sell
+  order: 10
+  type: advice
+  title:
+    en: "Take good product photos"
+    hi: "सामान की अच्छी फ़ोटो"
+    kn: "ಉತ್ಪನ್ನದ ಉತ್ತಮ ಫೋಟೋ"
+  summary:
+    en: "Clear photos sell more. Use daylight, a plain background, and show the product from the front and with its label. Send me a photo and I can help with the label."
+    hi: "साफ़ फ़ोटो से ज़्यादा बिक्री होती है। दिन की रोशनी, सादा बैकग्राउंड रखें, और सामान सामने से व लेबल के साथ दिखाएँ। मुझे फ़ोटो भेजें, मैं लेबल में मदद करूँगी।"
+    kn: "ಸ್ಪಷ್ಟ ಫೋಟೋಗಳಿಂದ ಹೆಚ್ಚು ಮಾರಾಟ. ಹಗಲು ಬೆಳಕು, ಸರಳ ಹಿನ್ನೆಲೆ ಬಳಸಿ, ಉತ್ಪನ್ನವನ್ನು ಮುಂಭಾಗದಿಂದ ಮತ್ತು ಲೇಬಲ್‌ನೊಂದಿಗೆ ತೋರಿಸಿ. ನನಗೆ ಫೋಟೋ ಕಳುಹಿಸಿ, ಲೇಬಲ್‌ಗೆ ಸಹಾಯ ಮಾಡುತ್ತೇನೆ."
+  when: {}
+  docs_needed: []
+  verified: false
+
+- id: create_label
+  stage: sell
+  order: 20
+  type: advice
+  title:
+    en: "Make your product label"
+    hi: "अपना लेबल बनाएँ"
+    kn: "ನಿಮ್ಮ ಲೇಬಲ್ ಮಾಡಿ"
+  summary:
+    en: "A clear label with all the required details builds trust and is needed for shops and online selling. Send me a product photo and I will make a draft label for you."
+    hi: "सारी ज़रूरी जानकारी वाला साफ़ लेबल भरोसा बढ़ाता है और दुकान व ऑनलाइन बिक्री के लिए ज़रूरी है। सामान की फ़ोटो भेजें, मैं लेबल का ड्राफ़्ट बना दूँगी।"
+    kn: "ಅಗತ್ಯ ವಿವರಗಳಿರುವ ಸ್ಪಷ್ಟ ಲೇಬಲ್ ನಂಬಿಕೆ ಹೆಚ್ಚಿಸುತ್ತದೆ, ಅಂಗಡಿ ಮತ್ತು ಆನ್‌ಲೈನ್ ಮಾರಾಟಕ್ಕೆ ಬೇಕು. ಉತ್ಪನ್ನದ ಫೋಟೋ ಕಳುಹಿಸಿ, ನಾನು ಲೇಬಲ್ ಕರಡು ಮಾಡುತ್ತೇನೆ."
+  when: {}
+  any_of:
+    - category: {in: [food, cosmetics_soap]}
+    - sells_where: {in: [shops, marketplace]}
+    - goals: {contains: sell_online}
+  docs_needed: []
+  source_url: "https://www.fssai.gov.in"
+  source_title: "FSSAI labelling rules / Legal Metrology rules"
+  source_ids: [fssai_labelling_regs, legal_metrology_pc_rules]
+  verified: false
+  depends_on: [food_label_rules, legal_metrology_label, product_photos]
+  # What the draft label must show (app/content/label.py checks this; the LLM never
+  # decides it). "all" applies to every product; the other keys are profile categories.
+  # Field names are content.label.LabelData fields. CHECK against the sources above.
+  label:
+    required:
+      all: [product_name, net_quantity, mrp_rs, mfg_or_pack_date,
+            manufacturer_name_address, customer_care_contact]
+      food: [ingredients, best_before, fssai_license_no, veg_nonveg]
+      cosmetics_soap: [ingredients, best_before]
+    formats:
+      fssai_license_no: {pattern: "^[0-9]{14}$", hint: "14 digits"}
+    symbols:
+      veg: {color: "#008000", shape: circle}
+      nonveg: {color: "#7b3f00", shape: triangle}
+
+- id: seller_account
+  stage: sell
+  order: 30
+  type: advice
+  title:
+    en: "Open a seller account"
+    hi: "सेलर अकाउंट खोलें"
+    kn: "ಮಾರಾಟಗಾರ ಖಾತೆ ತೆರೆಯಿರಿ"
+  summary:
+    en: "To sell online, open a seller account on a marketplace like Amazon, Flipkart, Meesho, or the government's ONDC network. Some have special programmes for women sellers."
+    hi: "ऑनलाइन बेचने के लिए Amazon, Flipkart, Meesho या सरकार के ONDC नेटवर्क पर सेलर अकाउंट खोलें। कुछ पर महिला विक्रेताओं के लिए खास कार्यक्रम हैं।"
+    kn: "ಆನ್‌ಲೈನ್ ಮಾರಾಟಕ್ಕೆ Amazon, Flipkart, Meesho ಅಥವಾ ಸರ್ಕಾರದ ONDC ಜಾಲದಲ್ಲಿ ಮಾರಾಟಗಾರ ಖಾತೆ ತೆರೆಯಿರಿ. ಕೆಲವು ಕಡೆ ಮಹಿಳಾ ಮಾರಾಟಗಾರರಿಗೆ ವಿಶೇಷ ಕಾರ್ಯಕ್ರಮಗಳಿವೆ."
+  when:
+    goals: {contains: sell_online}
+  unless:
+    sells_where: {contains: marketplace}
+  docs_needed: [pan, bank_details, business_address]
+  portal_url: "https://ondc.org"
+  source_url: "https://ondc.org"
+  source_title: "ONDC (Open Network for Digital Commerce)"
+  source_ids: [ondc]
+  verified: false
+  depends_on: [gst_check, udyam]
+
+- id: marketplace_listing
+  stage: sell
+  order: 40
+  type: advice
+  title:
+    en: "Write online listing"
+    hi: "ऑनलाइन लिस्टिंग लिखें"
+    kn: "ಆನ್‌ಲೈನ್ ಪಟ್ಟಿ ಬರೆಯಿರಿ"
+  summary:
+    en: "A good title, five short points and clear photos help buyers find your product. I can write the listing for you once your label is ready."
+    hi: "अच्छा शीर्षक, पाँच छोटी बातें और साफ़ फ़ोटो से ग्राहक आपका सामान ढूँढ पाते हैं। लेबल बनने के बाद मैं लिस्टिंग लिख दूँगी।"
+    kn: "ಉತ್ತಮ ಶೀರ್ಷಿಕೆ, ಐದು ಸಣ್ಣ ಅಂಶಗಳು ಮತ್ತು ಸ್ಪಷ್ಟ ಫೋಟೋಗಳು ಗ್ರಾಹಕರಿಗೆ ನಿಮ್ಮ ಉತ್ಪನ್ನ ಹುಡುಕಲು ಸಹಾಯ. ಲೇಬಲ್ ಸಿದ್ಧವಾದ ಮೇಲೆ ನಾನು ಪಟ್ಟಿ ಬರೆಯುತ್ತೇನೆ."
+  when: {}
+  any_of:
+    - goals: {contains: sell_online}
+    - sells_where: {in: [marketplace, instagram_whatsapp]}
+  docs_needed: []
+  verified: false
+  depends_on: [product_photos, create_label]
+
+# ------------------------------------------------------------------ grow
+
+- id: bookkeeping_basics
+  stage: grow
+  order: 10
+  type: advice
+  title:
+    en: "Keep simple accounts"
+    hi: "आसान हिसाब-किताब रखें"
+    kn: "ಸರಳ ಲೆಕ್ಕ ಇಡಿ"
+  summary:
+    en: "Write down every sale and expense each day, in a notebook or a free app. It shows your real profit and helps when you apply for a loan."
+    hi: "हर दिन की बिक्री और खर्च लिखें, कॉपी में या किसी मुफ़्त ऐप में। इससे असली मुनाफ़ा पता चलता है और लोन लेने में मदद मिलती है।"
+    kn: "ಪ್ರತಿದಿನದ ಮಾರಾಟ ಮತ್ತು ಖರ್ಚನ್ನು ಪುಸ್ತಕದಲ್ಲಿ ಅಥವಾ ಉಚಿತ ಆ್ಯಪ್‌ನಲ್ಲಿ ಬರೆಯಿರಿ. ನಿಜವಾದ ಲಾಭ ತಿಳಿಯುತ್ತದೆ, ಸಾಲ ಪಡೆಯಲು ಸಹಾಯವಾಗುತ್ತದೆ."
+  when: {}
+  docs_needed: []
+  verified: false
+
+- id: scheme_finance
+  stage: grow
+  order: 20
+  type: advice
+  title:
+    en: "Find a loan or scheme"
+    hi: "लोन या योजना खोजें"
+    kn: "ಸಾಲ ಅಥವಾ ಯೋಜನೆ ಹುಡುಕಿ"
+  summary:
+    en: "Government schemes like Mudra, PMEGP and Stand-Up India help women entrepreneurs get loans to grow. Once your Udyam registration is done, I can check which ones fit you."
+    hi: "मुद्रा, PMEGP और स्टैंड-अप इंडिया जैसी सरकारी योजनाएँ महिला उद्यमियों को बढ़ने के लिए लोन दिलाती हैं। उद्यम रजिस्ट्रेशन के बाद मैं देखूँगी कि कौन सी आपके लिए सही है।"
+    kn: "ಮುದ್ರಾ, PMEGP ಮತ್ತು ಸ್ಟ್ಯಾಂಡ್-ಅಪ್ ಇಂಡಿಯಾದಂತಹ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮಹಿಳಾ ಉದ್ಯಮಿಗಳಿಗೆ ಬೆಳೆಯಲು ಸಾಲ ನೀಡುತ್ತವೆ. ಉದ್ಯಮ್ ನೋಂದಣಿ ಆದ ಮೇಲೆ ಯಾವುದು ಸೂಕ್ತ ಎಂದು ನೋಡುತ್ತೇನೆ."
+  when: {}
+  any_of:
+    - goals: {contains: get_loan}
+    - goals: {contains: grow_production}
+  docs_needed: []
+  portal_url: "https://www.mudra.org.in"
+  source_url: "https://www.mudra.org.in"
+  source_title: "MUDRA"
+  source_ids: [mudra]
+  verified: false
+  depends_on: [udyam, bookkeeping_basics]

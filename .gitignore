@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Knowledge base downloads (extracted text is fine to commit)
+backend/knowledge/raw/
+# Local knowledge base (used when there is no DATABASE_URL)
+backend/knowledge/local_index.json
+
+# Node
+node_modules/
+.next/
+
+# OS
+.DS_Store
+
+# DRY_RUN copies of outbound media (voice replies etc.)
+backend/.dryrun_media/
+
+# Claude Code local settings (personal)
+.claude/settings.local.json

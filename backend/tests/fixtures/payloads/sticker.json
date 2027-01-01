@@ -1,0 +1,41 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "0",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550000000",
+              "phone_number_id": "000000000000000"
+            },
+            "contacts": [
+              {
+                "profile": {
+                  "name": "Test User"
+                },
+                "wa_id": "910000000001"
+              }
+            ],
+            "messages": [
+              {
+                "from": "910000000001",
+                "timestamp": "1766300000",
+                "id": "wamid.STK1",
+                "type": "sticker",
+                "sticker": {
+                  "mime_type": "image/webp",
+                  "id": "3333333333",
+                  "animated": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+# Official sources for the knowledge base (plan §6.8). `python -m app.rag.ingest` downloads
+# them, extracts the text, splits it into chunks and stores them with embeddings.
+#
+# Only government sites (.gov.in, .nic.in) or official scheme sites (see
+# OFFICIAL_SITES in app/rag/sources.py).
+#
+# Format of one source:
+#   id        short id; rules in app/rules/requirements.yaml point to it in `source_ids`
+#   title     shown to her as "Source: <title> (checked <date>)"
+#   url       the official page or PDF
+#   type      pdf | html
+#   language  language of the document (en | hi | kn)
+#   kind      document (default) | watch_page (an official "what's new" / circulars page)
+#   check     weekly (default) | daily: how often `python -m app.freshness.watch` checks it
+#   note      optional: anything the team should know
+#
+# Watch pages are not added to the knowledge base. The freshness watcher only looks for
+# NEW links on them (about labelling, registration, licences, amendments, schemes...) and
+# alerts the team, who then decide whether to add the new document here.
+#
+# Some government sites only work with JavaScript (FSSAI, ONDC, the e-PAN service), so a
+# plain download gets no text. Ingest reports those as "no text"; the team should then
+# find a direct PDF link and put it here.
+
+- id: udyam_portal
+  title: "Udyam Registration portal (Ministry of MSME)"
+  url: "https://udyamregistration.gov.in/UdyamRegistration.aspx"
+  type: html
+  language: en
+
+- id: fssai_licensing_regs
+  title: "FSSAI Licensing and Registration of Food Businesses Regulations (compendium)"
+  url: "https://www.fssai.gov.in/upload/uploadfiles/files/Compendium_Licensing_Regulations.pdf"
+  type: pdf
+  language: en
+  check: daily
+
+- id: fssai_labelling_regs
+  title: "FSSAI Labelling and Display Regulations, 2020"
+  url: "https://foscos.fssai.gov.in/"
+  type: html
+  language: en
+  check: daily
+  note: >-
+    TO DO (team): the FSSAI site needs JavaScript, so we couldn't find a direct link to
+    the Labelling and Display Regulations PDF. Open fssai.gov.in → Regulations →
+    Labelling and Display, copy the PDF link here and set type: pdf.
+
+- id: legal_metrology_pc_rules
+  title: "Legal Metrology (Packaged Commodities) Rules, 2011"
+  url: "https://consumeraffairs.gov.in/pages/legal-metrology-acts"
+  type: html
+  language: en
+  note: >-
+    TO DO (team): this is the Department of Consumer Affairs page that lists the Legal
+    Metrology acts and rules. Replace it with the direct PDF link of the Packaged
+    Commodities Rules, 2011 (and set type: pdf).
+
+- id: gst_registration_cbic
+  title: "CBIC – GST FAQs"
+  url: "https://cbic-gst.gov.in/faq.html"
+  type: html
+  language: en
+  note: "CBIC shows this page under 'ACES Archives' (older FAQs). Prefer the GST portal guide."
+
+- id: gst_registration_guide
+  title: "GST portal – Registration user guide"
+  # index.htm is only a JavaScript shell; this is the manual page it loads.
+  url: "https://tutorial.gst.gov.in/userguide/registration/Apply_for_Registration_Normal_Taxpayer.htm"
+  type: html
+  language: en
+
+- id: cdsco_cosmetics_rules
+  title: "CDSCO – Cosmetics"
+  url: "https://cdsco.gov.in/opencms/opencms/en/Cosmetics/cosmetics/"
+  type: html
+  language: en
+
+- id: uidai_enrolment
+  title: "UIDAI – Aadhaar enrolment and update"
+  url: "https://uidai.gov.in/en/enrolment-and-updates"
+  type: html
+  language: en
+
+- id: pmjdy
+  title: "Pradhan Mantri Jan Dhan Yojana"
+  url: "https://pmjdy.gov.in/scheme"
+  type: html
+  language: en
+
+- id: income_tax_epan
+  title: "Income Tax Department (Instant e-PAN)"
+  url: "https://www.incometax.gov.in/iec/foportal/"
+  type: html
+  language: en
+  note: >-
+    TO DO (team): the Instant e-PAN service page needs JavaScript. Find a help page or PDF
+    on incometax.gov.in that explains Instant e-PAN and put its link here.
+
+- id: ondc
+  title: "ONDC (Open Network for Digital Commerce)"
+  url: "https://ondc.org/"
+  type: html
+  language: en
+  note: "The ONDC site needs JavaScript; replace with a page or PDF that has plain text."
+
+- id: mudra
+  title: "MUDRA – Offerings (Shishu, Kishore, Tarun)"
+  url: "https://www.mudra.org.in/Offerings"
+  type: html
+  language: en
+
+- id: mudra_faq
+  title: "MUDRA – FAQs"
+  url: "https://www.mudra.org.in/Home/ShowFaq"
+  type: html
+  language: en
+
+- id: standup_india
+  title: "Stand-Up India scheme"
+  url: "https://www.standupmitra.in/Home/SUISchemes"
+  type: html
+  language: en
+
+- id: pmegp
+  title: "PMEGP (KVIC)"
+  url: "https://www.kviconline.gov.in/pmegpeportal/pmegphome/index.jsp"
+  type: html
+  language: en
+  note: "The KVIC site was down (502) when this list was made; check the link again."
+
+- id: pm_vishwakarma
+  title: "PM Vishwakarma (Ministry of MSME)"
+  url: "https://pmvishwakarma.gov.in/"
+  type: html
+  language: en
+
+- id: kswdc_udyogini
+  title: "Udyogini – Karnataka State Women's Development Corporation"
+  url: "https://kswdc.karnataka.gov.in/21/udyogini/en"
+  type: html
+  language: en
+
+# ---------------------------------------------------------------- watch pages (Phase 5b)
+# Checked 23 Dec 2026. Not possible yet:
+#  - FSSAI: every fssai.gov.in page needs JavaScript (no links in the HTML). The FSSAI
+#    documents above are checked daily instead.
+#  - KVIC (PMEGP): kvic.gov.in's robots.txt asks all bots to stay away (Disallow: /),
+#    and kviconline.gov.in returned HTTP 502.
+#  - MSME (msme.gov.in): HTTP 403 for plain downloads. Udyam's circulars page is used.
+
+- id: udyam_circulars
+  title: "Udyam Registration – Circulars and Orders (Ministry of MSME)"
+  url: "https://udyamregistration.gov.in/Circular.aspx"
+  type: html
+  kind: watch_page
+
+- id: cbic_gst_whats_new
+  title: "CBIC GST – notifications and advisories (home page)"
+  url: "https://cbic-gst.gov.in/"
+  type: html
+  kind: watch_page
+  check: daily
+
+- id: consumer_affairs_whats_new
+  title: "Department of Consumer Affairs – What's New (Legal Metrology)"
+  url: "https://consumeraffairs.gov.in/pages/whats-new"
+  type: html
+  kind: watch_page
+
+- id: mudra_circulars
+  title: "MUDRA – Circulars"
+  url: "https://www.mudra.org.in/Home/Circulars"
+  type: html
+  kind: watch_page

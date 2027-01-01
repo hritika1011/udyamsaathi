@@ -1,0 +1,183 @@
+# Government schemes (plan §6.7, Phase 7). Like requirements.yaml, this is one of the ONLY
+# places for facts like loan amounts, subsidies and age limits (hard rule 4).
+# `app/rules/schemes.py` uses the same conditions as the rules engine to decide which
+# schemes fit her profile (hard rule 5); the LLM only explains them.
+#
+# ⚠️ Every scheme is `verified: false` until a team member checks it against `source_url`.
+#    While false, the bot tells her to confirm on the official site. The hi/kn text was
+#    machine-written: ask native speakers to check it.
+#
+# Format of one scheme:
+#   id, order (sort order), title {en,hi,kn} (≤ 24 characters)
+#   summary:       what the scheme is
+#   benefit:       what she can get (amounts, subsidy)
+#   who_can_apply: eligibility we CAN'T check from her profile (age, income, first
+#                  venture...). The bot tells her to check these herself.
+#   when / any_of / unless: profile conditions, same as requirements.yaml. They only use
+#                  what the profile knows (state, area_type, category...). Our users are
+#                  women, so women-only schemes need no condition for that.
+#   docs_needed, portal_url, source_url, source_title, source_ids (knowledge/sources.yaml),
+#   verified, checked_on
+#
+# Facts below were read from the official pages on 23 Dec 2026, except PMEGP (the KVIC
+# site returned HTTP 502; written from the scheme guidelines: check it first).
+
+- id: mudra
+  order: 10
+  title:
+    en: "Mudra loan (PMMY)"
+    hi: "मुद्रा लोन (PMMY)"
+    kn: "ಮುದ್ರಾ ಸಾಲ (PMMY)"
+  summary:
+    en: "Pradhan Mantri MUDRA Yojana: loans from banks, small finance banks, NBFCs and microfinance institutions for small businesses that make, trade or provide services (not farming)."
+    hi: "प्रधानमंत्री मुद्रा योजना: बैंक, स्मॉल फ़ाइनेंस बैंक, NBFC और माइक्रोफ़ाइनेंस संस्थाओं से छोटे व्यापारों (बनाना, बेचना या सेवा; खेती नहीं) के लिए लोन।"
+    kn: "ಪ್ರಧಾನ ಮಂತ್ರಿ ಮುದ್ರಾ ಯೋಜನೆ: ತಯಾರಿಕೆ, ವ್ಯಾಪಾರ ಅಥವಾ ಸೇವೆ ಮಾಡುವ ಸಣ್ಣ ಉದ್ಯಮಗಳಿಗೆ (ಕೃಷಿ ಅಲ್ಲ) ಬ್ಯಾಂಕ್, ಸಣ್ಣ ಹಣಕಾಸು ಬ್ಯಾಂಕ್, NBFC ಮತ್ತು ಮೈಕ್ರೋಫೈನಾನ್ಸ್ ಸಂಸ್ಥೆಗಳಿಂದ ಸಾಲ."
+  benefit:
+    en: "Shishu: loans up to ₹50,000. Kishore: above ₹50,000 up to ₹5 lakh. Tarun: above ₹5 lakh up to ₹10 lakh. Tarun Plus: above ₹10 lakh up to ₹20 lakh."
+    hi: "शिशु: ₹50,000 तक का लोन। किशोर: ₹50,000 से ₹5 लाख तक। तरुण: ₹5 लाख से ₹10 लाख तक। तरुण प्लस: ₹10 लाख से ₹20 लाख तक।"
+    kn: "ಶಿಶು: ₹50,000 ವರೆಗೆ ಸಾಲ. ಕಿಶೋರ್: ₹50,000 ರಿಂದ ₹5 ಲಕ್ಷದವರೆಗೆ. ತರುಣ್: ₹5 ಲಕ್ಷದಿಂದ ₹10 ಲಕ್ಷದವರೆಗೆ. ತರುಣ್ ಪ್ಲಸ್: ₹10 ಲಕ್ಷದಿಂದ ₹20 ಲಕ್ಷದವರೆಗೆ."
+  who_can_apply:
+    en: "A small non-farm business with a plan to earn from the loan. Tarun Plus is for those who took and repaid a Tarun loan. Ask at your bank branch."
+    hi: "खेती के अलावा कोई छोटा व्यापार, जिसमें लोन से कमाई की योजना हो। तरुण प्लस उनके लिए है जिन्होंने तरुण लोन लेकर चुका दिया है। अपने बैंक की शाखा में पूछें।"
+    kn: "ಸಾಲದಿಂದ ಆದಾಯ ಗಳಿಸುವ ಯೋಜನೆ ಇರುವ ಕೃಷಿಯೇತರ ಸಣ್ಣ ಉದ್ಯಮ. ತರುಣ್ ಸಾಲ ಪಡೆದು ತೀರಿಸಿದವರಿಗೆ ತರುಣ್ ಪ್ಲಸ್. ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಶಾಖೆಯಲ್ಲಿ ಕೇಳಿ."
+  when: {}
+  docs_needed: [aadhaar, pan, photo, address_proof, bank_details, business_address]
+  portal_url: "https://www.mudra.org.in"
+  source_url: "https://www.mudra.org.in/Offerings"
+  source_title: "MUDRA – Offerings"
+  source_ids: [mudra, mudra_faq]
+  verified: false
+
+- id: pmegp_rural
+  order: 20
+  title:
+    en: "PMEGP subsidy loan"
+    hi: "PMEGP सब्सिडी लोन"
+    kn: "PMEGP ಸಬ್ಸಿಡಿ ಸಾಲ"
+  summary:
+    en: "Prime Minister's Employment Generation Programme (run by KVIC): a bank loan with a government subsidy to set up a NEW small unit."
+    hi: "प्रधानमंत्री रोज़गार सृजन कार्यक्रम (KVIC द्वारा): नई छोटी इकाई शुरू करने के लिए सरकारी सब्सिडी के साथ बैंक लोन।"
+    kn: "ಪ್ರಧಾನ ಮಂತ್ರಿ ಉದ್ಯೋಗ ಸೃಜನ ಕಾರ್ಯಕ್ರಮ (KVIC ನಡೆಸುತ್ತದೆ): ಹೊಸ ಸಣ್ಣ ಘಟಕ ಆರಂಭಿಸಲು ಸರ್ಕಾರಿ ಸಬ್ಸಿಡಿಯೊಂದಿಗೆ ಬ್ಯಾಂಕ್ ಸಾಲ."
+  benefit:
+    en: "Project cost up to ₹50 lakh (making goods) or ₹20 lakh (services). For a woman in a village area, the subsidy is 35% of the project cost. You put in 5% yourself; the bank lends the rest."
+    hi: "परियोजना लागत ₹50 लाख तक (सामान बनाना) या ₹20 लाख तक (सेवा)। गाँव में रहने वाली महिला के लिए सब्सिडी परियोजना लागत का 35% है। 5% आप खुद लगाती हैं, बाकी बैंक लोन देता है।"
+    kn: "ಯೋಜನಾ ವೆಚ್ಚ ₹50 ಲಕ್ಷದವರೆಗೆ (ತಯಾರಿಕೆ) ಅಥವಾ ₹20 ಲಕ್ಷದವರೆಗೆ (ಸೇವೆ). ಹಳ್ಳಿ ಪ್ರದೇಶದ ಮಹಿಳೆಗೆ ಯೋಜನಾ ವೆಚ್ಚದ 35% ಸಬ್ಸಿಡಿ. 5% ನೀವೇ ಹಾಕಬೇಕು; ಉಳಿದದ್ದು ಬ್ಯಾಂಕ್ ಸಾಲ."
+  who_can_apply: &pmegp_who
+    en: "Age 18 or more. Only for a new unit, not an existing business that already got a government subsidy. For projects above ₹10 lakh (making goods) or ₹5 lakh (services), you must have passed class 8. Apply online on the KVIC PMEGP portal."
+    hi: "उम्र 18 साल या ज़्यादा। केवल नई इकाई के लिए, पहले से सरकारी सब्सिडी ले चुके व्यापार के लिए नहीं। ₹10 लाख (सामान बनाना) या ₹5 लाख (सेवा) से बड़ी परियोजना के लिए 8वीं पास होना ज़रूरी। KVIC PMEGP पोर्टल पर ऑनलाइन आवेदन करें।"
+    kn: "ವಯಸ್ಸು 18 ಅಥವಾ ಹೆಚ್ಚು. ಹೊಸ ಘಟಕಕ್ಕೆ ಮಾತ್ರ, ಈಗಾಗಲೇ ಸರ್ಕಾರಿ ಸಬ್ಸಿಡಿ ಪಡೆದ ಉದ್ಯಮಕ್ಕೆ ಅಲ್ಲ. ₹10 ಲಕ್ಷ (ತಯಾರಿಕೆ) ಅಥವಾ ₹5 ಲಕ್ಷ (ಸೇವೆ) ಮೀರಿದ ಯೋಜನೆಗೆ 8ನೇ ತರಗತಿ ಪಾಸ್ ಆಗಿರಬೇಕು. KVIC PMEGP ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಆನ್‌ಲೈನ್ ಅರ್ಜಿ ಹಾಕಿ."
+  when:
+    area_type: {eq: rural}
+  docs_needed: &pmegp_docs [aadhaar, pan, photo, address_proof, project_report, bank_details]
+  portal_url: "https://www.kviconline.gov.in/pmegpeportal/pmegphome/index.jsp"
+  source_url: "https://www.kviconline.gov.in/pmegpeportal/pmegphome/index.jsp"
+  source_title: "PMEGP (KVIC)"
+  source_ids: [pmegp]
+  verified: false
+
+- id: pmegp_urban
+  order: 20
+  title:
+    en: "PMEGP subsidy loan"
+    hi: "PMEGP सब्सिडी लोन"
+    kn: "PMEGP ಸಬ್ಸಿಡಿ ಸಾಲ"
+  summary:
+    en: "Prime Minister's Employment Generation Programme (run by KVIC): a bank loan with a government subsidy to set up a NEW small unit."
+    hi: "प्रधानमंत्री रोज़गार सृजन कार्यक्रम (KVIC द्वारा): नई छोटी इकाई शुरू करने के लिए सरकारी सब्सिडी के साथ बैंक लोन।"
+    kn: "ಪ್ರಧಾನ ಮಂತ್ರಿ ಉದ್ಯೋಗ ಸೃಜನ ಕಾರ್ಯಕ್ರಮ (KVIC ನಡೆಸುತ್ತದೆ): ಹೊಸ ಸಣ್ಣ ಘಟಕ ಆರಂಭಿಸಲು ಸರ್ಕಾರಿ ಸಬ್ಸಿಡಿಯೊಂದಿಗೆ ಬ್ಯಾಂಕ್ ಸಾಲ."
+  benefit:
+    en: "Project cost up to ₹50 lakh (making goods) or ₹20 lakh (services). For a woman in a town or city, the subsidy is 25% of the project cost. You put in 5% yourself; the bank lends the rest."
+    hi: "परियोजना लागत ₹50 लाख तक (सामान बनाना) या ₹20 लाख तक (सेवा)। शहर या कस्बे में रहने वाली महिला के लिए सब्सिडी परियोजना लागत का 25% है। 5% आप खुद लगाती हैं, बाकी बैंक लोन देता है।"
+    kn: "ಯೋಜನಾ ವೆಚ್ಚ ₹50 ಲಕ್ಷದವರೆಗೆ (ತಯಾರಿಕೆ) ಅಥವಾ ₹20 ಲಕ್ಷದವರೆಗೆ (ಸೇವೆ). ಪಟ್ಟಣ ಅಥವಾ ನಗರದ ಮಹಿಳೆಗೆ ಯೋಜನಾ ವೆಚ್ಚದ 25% ಸಬ್ಸಿಡಿ. 5% ನೀವೇ ಹಾಕಬೇಕು; ಉಳಿದದ್ದು ಬ್ಯಾಂಕ್ ಸಾಲ."
+  who_can_apply: *pmegp_who
+  when:
+    area_type: {eq: urban}
+  docs_needed: *pmegp_docs
+  portal_url: "https://www.kviconline.gov.in/pmegpeportal/pmegphome/index.jsp"
+  source_url: "https://www.kviconline.gov.in/pmegpeportal/pmegphome/index.jsp"
+  source_title: "PMEGP (KVIC)"
+  source_ids: [pmegp]
+  verified: false
+
+- id: pm_vishwakarma
+  order: 30
+  title:
+    en: "PM Vishwakarma"
+    hi: "पीएम विश्वकर्मा"
+    kn: "ಪಿಎಂ ವಿಶ್ವಕರ್ಮ"
+  summary:
+    en: "For artisans in 18 traditional trades (for example tailor, basket or mat maker, traditional doll and toy maker, potter): recognition, training, a toolkit grant and low-interest loans."
+    hi: "18 पारंपरिक कामों (जैसे दर्ज़ी, टोकरी या चटाई बनाने वाले, पारंपरिक गुड़िया-खिलौने बनाने वाले, कुम्हार) के कारीगरों के लिए: पहचान, प्रशिक्षण, औज़ारों के लिए अनुदान और कम ब्याज का लोन।"
+    kn: "18 ಸಾಂಪ್ರದಾಯಿಕ ಕಸುಬುಗಳ (ಉದಾ: ದರ್ಜಿ, ಬುಟ್ಟಿ ಅಥವಾ ಚಾಪೆ ಹೆಣೆಯುವವರು, ಸಾಂಪ್ರದಾಯಿಕ ಗೊಂಬೆ-ಆಟಿಕೆ ತಯಾರಕರು, ಕುಂಬಾರರು) ಕುಶಲಕರ್ಮಿಗಳಿಗೆ: ಗುರುತು, ತರಬೇತಿ, ಉಪಕರಣ ಅನುದಾನ ಮತ್ತು ಕಡಿಮೆ ಬಡ್ಡಿ ಸಾಲ."
+  benefit:
+    en: "Certificate and ID card; 5–7 days of basic training with ₹500 a day; a ₹15,000 toolkit grant; loans without collateral of ₹1 lakh, then ₹2 lakh, at 5% interest."
+    hi: "प्रमाण पत्र और पहचान पत्र; 5–7 दिन का प्रशिक्षण, ₹500 प्रतिदिन के साथ; औज़ारों के लिए ₹15,000 का अनुदान; बिना गारंटी के पहले ₹1 लाख, फिर ₹2 लाख का लोन, 5% ब्याज पर।"
+    kn: "ಪ್ರಮಾಣಪತ್ರ ಮತ್ತು ಗುರುತಿನ ಚೀಟಿ; ದಿನಕ್ಕೆ ₹500 ಜೊತೆಗೆ 5–7 ದಿನಗಳ ತರಬೇತಿ; ₹15,000 ಉಪಕರಣ ಅನುದಾನ; ಭದ್ರತೆ ಇಲ್ಲದೆ ಮೊದಲು ₹1 ಲಕ್ಷ, ನಂತರ ₹2 ಲಕ್ಷ ಸಾಲ, 5% ಬಡ್ಡಿಯಲ್ಲಿ."
+  who_can_apply:
+    en: "Age 18 or more, self-employed in one of the 18 trades, working with hands and tools. Not if you took a Mudra, PMEGP or similar government loan in the last 5 years. One person per family. The portal says the registration target was reached in September 2025, so new registrations may be closed: check the portal."
+    hi: "उम्र 18 साल या ज़्यादा, 18 कामों में से किसी एक में हाथ और औज़ारों से खुद काम करती हों। पिछले 5 साल में मुद्रा, PMEGP या ऐसा सरकारी लोन लिया हो तो नहीं। परिवार से एक ही व्यक्ति। पोर्टल के अनुसार सितंबर 2025 में रजिस्ट्रेशन का लक्ष्य पूरा हो गया, इसलिए नए रजिस्ट्रेशन बंद हो सकते हैं: पोर्टल पर देखें।"
+    kn: "ವಯಸ್ಸು 18 ಅಥವಾ ಹೆಚ್ಚು, 18 ಕಸುಬುಗಳಲ್ಲಿ ಒಂದರಲ್ಲಿ ಕೈ ಮತ್ತು ಉಪಕರಣಗಳಿಂದ ಸ್ವಂತ ಕೆಲಸ. ಕಳೆದ 5 ವರ್ಷಗಳಲ್ಲಿ ಮುದ್ರಾ, PMEGP ಅಥವಾ ಅಂತಹ ಸರ್ಕಾರಿ ಸಾಲ ಪಡೆದಿದ್ದರೆ ಇಲ್ಲ. ಕುಟುಂಬಕ್ಕೆ ಒಬ್ಬರು. ಸೆಪ್ಟೆಂಬರ್ 2025ರಲ್ಲಿ ನೋಂದಣಿ ಗುರಿ ತಲುಪಿದೆ ಎಂದು ಪೋರ್ಟಲ್ ಹೇಳುತ್ತದೆ, ಹೊಸ ನೋಂದಣಿ ನಿಂತಿರಬಹುದು: ಪೋರ್ಟಲ್ ನೋಡಿ."
+  when:
+    category: {in: [handicraft, textile]}
+  docs_needed: [aadhaar, mobile_linked_to_aadhaar, bank_details]
+  portal_url: "https://pmvishwakarma.gov.in"
+  source_url: "https://pmvishwakarma.gov.in/"
+  source_title: "PM Vishwakarma (Ministry of MSME)"
+  source_ids: [pm_vishwakarma]
+  verified: false
+
+- id: standup_india
+  order: 40
+  title:
+    en: "Stand-Up India loan"
+    hi: "स्टैंड-अप इंडिया लोन"
+    kn: "ಸ್ಟ್ಯಾಂಡ್-ಅಪ್ ಇಂಡಿಯಾ ಸಾಲ"
+  summary:
+    en: "Bank loans for women and SC/ST entrepreneurs to set up their FIRST enterprise in making goods, services, trading or agri-allied work."
+    hi: "महिला और SC/ST उद्यमियों के लिए अपना पहला उद्यम (सामान बनाना, सेवा, व्यापार या कृषि-संबद्ध) शुरू करने हेतु बैंक लोन।"
+    kn: "ಮಹಿಳೆ ಮತ್ತು SC/ST ಉದ್ಯಮಿಗಳಿಗೆ ತಮ್ಮ ಮೊದಲ ಉದ್ಯಮ (ತಯಾರಿಕೆ, ಸೇವೆ, ವ್ಯಾಪಾರ ಅಥವಾ ಕೃಷಿ ಸಂಬಂಧಿತ) ಆರಂಭಿಸಲು ಬ್ಯಾಂಕ್ ಸಾಲ."
+  benefit:
+    en: "A bank loan between ₹10 lakh and ₹1 crore, covering up to 85% of the project cost. Suits a bigger plan, like a small factory."
+    hi: "₹10 लाख से ₹1 करोड़ तक का बैंक लोन, परियोजना लागत का 85% तक। बड़ी योजना, जैसे छोटी फ़ैक्टरी, के लिए सही।"
+    kn: "₹10 ಲಕ್ಷದಿಂದ ₹1 ಕೋಟಿವರೆಗೆ ಬ್ಯಾಂಕ್ ಸಾಲ, ಯೋಜನಾ ವೆಚ್ಚದ 85% ವರೆಗೆ. ಸಣ್ಣ ಕಾರ್ಖಾನೆಯಂತಹ ದೊಡ್ಡ ಯೋಜನೆಗೆ ಸೂಕ್ತ."
+  who_can_apply:
+    en: "Women above 18 years. Only for a first-time (new) venture, and you must not be in default with any bank. Apply at a bank branch or on the Stand-Up Mitra portal."
+    hi: "18 साल से ज़्यादा उम्र की महिलाएँ। केवल पहली बार (नया) उद्यम, और किसी बैंक का बकाया न हो। बैंक शाखा या स्टैंड-अप मित्र पोर्टल पर आवेदन करें।"
+    kn: "18 ವರ್ಷ ಮೀರಿದ ಮಹಿಳೆಯರು. ಮೊದಲ ಬಾರಿಯ (ಹೊಸ) ಉದ್ಯಮಕ್ಕೆ ಮಾತ್ರ, ಮತ್ತು ಯಾವುದೇ ಬ್ಯಾಂಕ್ ಸಾಲ ಬಾಕಿ ಇರಬಾರದು. ಬ್ಯಾಂಕ್ ಶಾಖೆ ಅಥವಾ ಸ್ಟ್ಯಾಂಡ್-ಅಪ್ ಮಿತ್ರ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಅರ್ಜಿ ಹಾಕಿ."
+  when: {}
+  docs_needed: [aadhaar, pan, photo, address_proof, project_report, bank_details]
+  portal_url: "https://www.standupmitra.in"
+  source_url: "https://www.standupmitra.in/Home/SUISchemes"
+  source_title: "Stand-Up India scheme"
+  source_ids: [standup_india]
+  verified: false
+
+# ---------------------------------------------------------------- state schemes
+# Add more states here (same format, with `when: {state: {eq: <State>}}`).
+
+- id: karnataka_udyogini
+  order: 50
+  title:
+    en: "Udyogini (Karnataka)"
+    hi: "उद्योगिनी (कर्नाटक)"
+    kn: "ಉದ್ಯೋಗಿನಿ (ಕರ್ನಾಟಕ)"
+  summary:
+    en: "Karnataka State Women's Development Corporation: a subsidy on a bank loan for women from economically weaker families who want to start a business or service."
+    hi: "कर्नाटक राज्य महिला विकास निगम: आर्थिक रूप से कमज़ोर परिवारों की महिलाओं को व्यापार या सेवा शुरू करने के लिए बैंक लोन पर सब्सिडी।"
+    kn: "ಕರ್ನಾಟಕ ರಾಜ್ಯ ಮಹಿಳಾ ಅಭಿವೃದ್ಧಿ ನಿಗಮ: ವ್ಯಾಪಾರ ಅಥವಾ ಸೇವೆ ಆರಂಭಿಸಲು ಬಯಸುವ ಆರ್ಥಿಕವಾಗಿ ದುರ್ಬಲ ಕುಟುಂಬಗಳ ಮಹಿಳೆಯರಿಗೆ ಬ್ಯಾಂಕ್ ಸಾಲದ ಮೇಲೆ ಸಬ್ಸಿಡಿ."
+  benefit:
+    en: "A bank loan from ₹1 lakh to ₹3 lakh. Subsidy: 30% for general and special category women, 50% for SC/ST women."
+    hi: "₹1 लाख से ₹3 लाख तक बैंक लोन। सब्सिडी: सामान्य और विशेष वर्ग की महिलाओं के लिए 30%, SC/ST महिलाओं के लिए 50%।"
+    kn: "₹1 ಲಕ್ಷದಿಂದ ₹3 ಲಕ್ಷದವರೆಗೆ ಬ್ಯಾಂಕ್ ಸಾಲ. ಸಬ್ಸಿಡಿ: ಸಾಮಾನ್ಯ ಮತ್ತು ವಿಶೇಷ ವರ್ಗದ ಮಹಿಳೆಯರಿಗೆ 30%, SC/ST ಮಹಿಳೆಯರಿಗೆ 50%."
+  who_can_apply:
+    en: "Permanent resident of Karnataka, age 18 to 55. Family yearly income below ₹1.5 lakh (general/special category) or below ₹2 lakh (SC/ST), with an income certificate from the Tahsildar (SC/ST also need a caste certificate). Your bank account must be linked to Aadhaar."
+    hi: "कर्नाटक की स्थायी निवासी, उम्र 18 से 55 साल। परिवार की सालाना आय ₹1.5 लाख से कम (सामान्य/विशेष वर्ग) या ₹2 लाख से कम (SC/ST), तहसीलदार का आय प्रमाण पत्र (SC/ST के लिए जाति प्रमाण पत्र भी)। बैंक खाता आधार से जुड़ा होना चाहिए।"
+    kn: "ಕರ್ನಾಟಕದ ಖಾಯಂ ನಿವಾಸಿ, ವಯಸ್ಸು 18 ರಿಂದ 55. ಕುಟುಂಬದ ವಾರ್ಷಿಕ ಆದಾಯ ₹1.5 ಲಕ್ಷಕ್ಕಿಂತ ಕಡಿಮೆ (ಸಾಮಾನ್ಯ/ವಿಶೇಷ ವರ್ಗ) ಅಥವಾ ₹2 ಲಕ್ಷಕ್ಕಿಂತ ಕಡಿಮೆ (SC/ST), ತಹಶೀಲ್ದಾರರ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರದೊಂದಿಗೆ (SC/ST ಗೆ ಜಾತಿ ಪ್ರಮಾಣಪತ್ರವೂ). ಬ್ಯಾಂಕ್ ಖಾತೆ ಆಧಾರ್‌ಗೆ ಜೋಡಣೆಯಾಗಿರಬೇಕು."
+  when:
+    state: {eq: Karnataka}
+  docs_needed: [aadhaar, address_proof, project_report, bank_details, income_certificate]
+  portal_url: "https://kswdc.karnataka.gov.in"
+  source_url: "https://kswdc.karnataka.gov.in/21/udyogini/en"
+  source_title: "Udyogini – Karnataka State Women's Development Corporation"
+  source_ids: [kswdc_udyogini]
+  verified: false

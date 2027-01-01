@@ -1,0 +1,193 @@
+# Datasheets for government forms (plan §6.10, Phase 7). For each portal: the fields she
+# will see, the value from her profile (or what she needs), a short tip, and a 4–6 step
+# walkthrough. Portal facts live here, not in code (hard rule 4). `app/forms/service.py`
+# renders this to a PDF; she fills in and submits the form herself (hard rule 8).
+#
+# ⚠️ `verified: false` until a team member walks through the live portal and checks every
+#    field and step. The hi/kn text was machine-written: ask native speakers to check it.
+#
+# Format:
+#   rule_id: the roadmap step (an id in requirements.yaml)
+#   title {en,hi,kn}, portal_url, source_url, source_title, source_ids, verified, checked_on
+#   steps: 4–6 items {en,hi,kn}
+#   fields: each one has
+#     label {en,hi,kn}   the field name as the portal shows it
+#     one way to get the value:
+#       from: <profile field>   (map: {value: {en,hi,kn}} to translate it,
+#                                has: <item> to turn a list into "true"/"false" for map,
+#                                format: rupees)
+#       fixed: {en,hi,kn}       always this value
+#       private: true           an ID number: NEVER filled in; she types it on the portal
+#     need {en,hi,kn}    optional: shown when there's no value (what she will need)
+#     tip  {en,hi,kn}    optional: a short hint
+# Never fill in Aadhaar, PAN or bank account numbers (hard rule 6): use `private: true`.
+
+- rule_id: udyam
+  title:
+    en: "Udyam Registration"
+    hi: "उद्यम रजिस्ट्रेशन"
+    kn: "ಉದ್ಯಮ್ ನೋಂದಣಿ"
+  portal_url: "https://udyamregistration.gov.in/UdyamRegistration.aspx"
+  source_url: "https://udyamregistration.gov.in/UdyamRegistration.aspx"
+  source_title: "Udyam Registration portal (Ministry of MSME)"
+  source_ids: [udyam_portal]
+  verified: false
+  steps:
+    - en: "Open udyamregistration.gov.in and tap \"For New Entrepreneurs who are not Registered yet as MSME\"."
+      hi: "udyamregistration.gov.in खोलें और \"For New Entrepreneurs who are not Registered yet as MSME\" दबाएँ।"
+      kn: "udyamregistration.gov.in ತೆರೆಯಿರಿ ಮತ್ತು \"For New Entrepreneurs who are not Registered yet as MSME\" ಒತ್ತಿ."
+    - en: "Type your Aadhaar number and your name as on Aadhaar, then enter the OTP sent to your Aadhaar-linked mobile."
+      hi: "अपना आधार नंबर और आधार पर लिखा नाम डालें, फिर आधार से जुड़े मोबाइल पर आया OTP डालें।"
+      kn: "ನಿಮ್ಮ ಆಧಾರ್ ಸಂಖ್ಯೆ ಮತ್ತು ಆಧಾರ್‌ನಲ್ಲಿರುವ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ, ನಂತರ ಆಧಾರ್‌ಗೆ ಜೋಡಿಸಿದ ಮೊಬೈಲ್‌ಗೆ ಬಂದ OTP ಹಾಕಿ."
+    - en: "Choose \"Proprietary\" as the type of organisation, type your PAN and tap Validate."
+      hi: "संगठन का प्रकार \"Proprietary\" चुनें, अपना पैन डालें और Validate दबाएँ।"
+      kn: "ಸಂಸ್ಥೆಯ ಪ್ರಕಾರ \"Proprietary\" ಆಯ್ಕೆಮಾಡಿ, ನಿಮ್ಮ ಪ್ಯಾನ್ ಟೈಪ್ ಮಾಡಿ Validate ಒತ್ತಿ."
+    - en: "Fill in the rest using this datasheet: business name, address, bank details, activity and NIC code, workers."
+      hi: "बाकी जानकारी इस डेटाशीट से भरें: व्यापार का नाम, पता, बैंक जानकारी, काम और NIC कोड, कर्मचारी।"
+      kn: "ಉಳಿದ ವಿವರಗಳನ್ನು ಈ ಡೇಟಾಶೀಟ್ ನೋಡಿ ತುಂಬಿ: ವ್ಯಾಪಾರದ ಹೆಸರು, ವಿಳಾಸ, ಬ್ಯಾಂಕ್ ವಿವರ, ಚಟುವಟಿಕೆ ಮತ್ತು NIC ಕೋಡ್, ಕೆಲಸಗಾರರು."
+    - en: "Tick the declaration, get the final OTP and submit. Registration is free; your certificate comes by email."
+      hi: "घोषणा पर टिक करें, आख़िरी OTP डालें और सबमिट करें। रजिस्ट्रेशन मुफ़्त है; प्रमाण पत्र ईमेल पर आता है।"
+      kn: "ಘೋಷಣೆಗೆ ಟಿಕ್ ಮಾಡಿ, ಕೊನೆಯ OTP ಹಾಕಿ ಸಲ್ಲಿಸಿ. ನೋಂದಣಿ ಉಚಿತ; ಪ್ರಮಾಣಪತ್ರ ಇಮೇಲ್‌ಗೆ ಬರುತ್ತದೆ."
+  fields:
+    - label: {en: "Aadhaar number", hi: "आधार नंबर", kn: "ಆಧಾರ್ ಸಂಖ್ಯೆ"}
+      private: true
+      tip:
+        en: "Must be the owner's own Aadhaar, with a mobile number linked for the OTP."
+        hi: "मालिक का अपना आधार होना चाहिए, जिससे OTP के लिए मोबाइल जुड़ा हो।"
+        kn: "ಮಾಲೀಕರ ಸ್ವಂತ ಆಧಾರ್ ಆಗಿರಬೇಕು, OTPಗಾಗಿ ಮೊಬೈಲ್ ಜೋಡಣೆಯಾಗಿರಬೇಕು."
+    - label: {en: "Name of entrepreneur (as on Aadhaar)", hi: "उद्यमी का नाम (आधार जैसा)", kn: "ಉದ್ಯಮಿಯ ಹೆಸರು (ಆಧಾರ್‌ನಂತೆ)"}
+      from: name
+      need: {en: "Your name exactly as printed on Aadhaar", hi: "आधार पर लिखा आपका नाम, बिल्कुल वैसा ही", kn: "ಆಧಾರ್‌ನಲ್ಲಿ ಇರುವಂತೆಯೇ ನಿಮ್ಮ ಹೆಸರು"}
+      tip: {en: "Spell it exactly as on Aadhaar.", hi: "आधार जैसी ही वर्तनी लिखें।", kn: "ಆಧಾರ್‌ನಲ್ಲಿರುವಂತೆಯೇ ಬರೆಯಿರಿ."}
+    - label: {en: "Type of organisation", hi: "संगठन का प्रकार", kn: "ಸಂಸ್ಥೆಯ ಪ್ರಕಾರ"}
+      fixed: {en: "Proprietary (you own it alone)", hi: "Proprietary (आप अकेली मालिक)", kn: "Proprietary (ನೀವೊಬ್ಬರೇ ಮಾಲೀಕರು)"}
+    - label: {en: "PAN", hi: "पैन", kn: "ಪ್ಯಾನ್"}
+      private: true
+      tip: {en: "Your own PAN card. The portal checks it with the Income Tax records.", hi: "आपका अपना पैन कार्ड। पोर्टल इसे इनकम टैक्स रिकॉर्ड से जाँचता है।", kn: "ನಿಮ್ಮ ಸ್ವಂತ ಪ್ಯಾನ್ ಕಾರ್ಡ್. ಪೋರ್ಟಲ್ ಅದನ್ನು ಆದಾಯ ತೆರಿಗೆ ದಾಖಲೆಯೊಂದಿಗೆ ಪರಿಶೀಲಿಸುತ್ತದೆ."}
+    - label: {en: "Do you have a GSTIN?", hi: "क्या आपके पास GSTIN है?", kn: "ನಿಮ್ಮಲ್ಲಿ GSTIN ಇದೆಯೇ?"}
+      from: existing_registrations
+      has: gst
+      map:
+        "true": {en: "Yes", hi: "हाँ", kn: "ಹೌದು"}
+        "false": {en: "No (or \"Exempted\" if GST doesn't apply to you)", hi: "नहीं (या GST लागू न हो तो \"Exempted\")", kn: "ಇಲ್ಲ (GST ಅನ್ವಯಿಸದಿದ್ದರೆ \"Exempted\")"}
+    - label: {en: "Mobile number and email", hi: "मोबाइल नंबर और ईमेल", kn: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಇಮೇಲ್"}
+      need: {en: "Your mobile number and an email ID", hi: "आपका मोबाइल नंबर और एक ईमेल ID", kn: "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಒಂದು ಇಮೇಲ್ ID"}
+      tip: {en: "The certificate is sent to this email. A free Gmail ID is fine.", hi: "प्रमाण पत्र इसी ईमेल पर आता है। मुफ़्त Gmail ID चलेगा।", kn: "ಪ್ರಮಾಣಪತ್ರ ಈ ಇಮೇಲ್‌ಗೆ ಬರುತ್ತದೆ. ಉಚಿತ Gmail ID ಸಾಕು."}
+    - label: {en: "Social category", hi: "सामाजिक वर्ग", kn: "ಸಾಮಾಜಿಕ ವರ್ಗ"}
+      from: social_category
+      map:
+        general: {en: "General", hi: "General (सामान्य)", kn: "General (ಸಾಮಾನ್ಯ)"}
+        obc: {en: "OBC", hi: "OBC", kn: "OBC"}
+        sc: {en: "SC", hi: "SC", kn: "SC"}
+        st: {en: "ST", hi: "ST", kn: "ST"}
+        minority: {en: "Choose the category on your certificate", hi: "अपने प्रमाण पत्र वाला वर्ग चुनें", kn: "ನಿಮ್ಮ ಪ್ರಮಾಣಪತ್ರದಲ್ಲಿರುವ ವರ್ಗ ಆಯ್ಕೆಮಾಡಿ"}
+        prefer_not_to_say: {en: "Choose on the portal", hi: "पोर्टल पर चुनें", kn: "ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿ"}
+      need: {en: "Choose General, SC, ST or OBC", hi: "General, SC, ST या OBC चुनें", kn: "General, SC, ST ಅಥವಾ OBC ಆಯ್ಕೆಮಾಡಿ"}
+    - label: {en: "Gender", hi: "लिंग", kn: "ಲಿಂಗ"}
+      fixed: {en: "Female", hi: "Female (महिला)", kn: "Female (ಮಹಿಳೆ)"}
+    - label: {en: "Specially abled (Divyang)", hi: "दिव्यांग", kn: "ವಿಶೇಷ ಚೇತನ"}
+      need: {en: "Yes or No", hi: "हाँ या नहीं", kn: "ಹೌದು ಅಥವಾ ಇಲ್ಲ"}
+    - label: {en: "Name of enterprise", hi: "उद्यम का नाम", kn: "ಉದ್ಯಮದ ಹೆಸರು"}
+      from: business_name
+      need: {en: "A name for your business (e.g. \"<your name> Home Foods\")", hi: "अपने व्यापार का एक नाम (जैसे \"<आपका नाम> होम फ़ूड्स\")", kn: "ನಿಮ್ಮ ವ್ಯಾಪಾರಕ್ಕೆ ಒಂದು ಹೆಸರು (ಉದಾ: \"<ನಿಮ್ಮ ಹೆಸರು> ಹೋಮ್ ಫುಡ್ಸ್\")"}
+    - label: {en: "Plant / unit location", hi: "प्लांट / यूनिट का पता", kn: "ಘಟಕದ ಸ್ಥಳ"}
+      from: [district, state]
+      need: {en: "Your full address with PIN code", hi: "पिन कोड के साथ पूरा पता", kn: "ಪಿನ್ ಕೋಡ್ ಸಹಿತ ಪೂರ್ಣ ವಿಳಾಸ"}
+      tip: {en: "Working from home? Your home address is fine. Add the house number, street and PIN code.", hi: "घर से काम करती हैं? घर का पता चलेगा। मकान नंबर, गली और पिन कोड भी लिखें।", kn: "ಮನೆಯಿಂದ ಕೆಲಸ ಮಾಡುತ್ತೀರಾ? ಮನೆಯ ವಿಳಾಸ ಸಾಕು. ಮನೆ ಸಂಖ್ಯೆ, ರಸ್ತೆ ಮತ್ತು ಪಿನ್ ಕೋಡ್ ಸೇರಿಸಿ."}
+    - label: {en: "Official address of enterprise", hi: "उद्यम का आधिकारिक पता", kn: "ಉದ್ಯಮದ ಅಧಿಕೃತ ವಿಳಾಸ"}
+      from: [district, state]
+      need: {en: "Same as the unit address, if you work from home", hi: "घर से काम करती हैं तो यूनिट वाला ही पता", kn: "ಮನೆಯಿಂದ ಕೆಲಸವಾದರೆ ಘಟಕದ ವಿಳಾಸವೇ"}
+    - label: {en: "Date of commencement of business", hi: "व्यापार शुरू करने की तारीख", kn: "ವ್ಯಾಪಾರ ಆರಂಭಿಸಿದ ದಿನಾಂಕ"}
+      need: {en: "The date (roughly) you started selling", hi: "जिस तारीख (लगभग) से बेचना शुरू किया", kn: "ಮಾರಾಟ ಆರಂಭಿಸಿದ ದಿನಾಂಕ (ಅಂದಾಜು)"}
+    - label: {en: "Previous registration (EM-II / UAM)", hi: "पिछला रजिस्ट्रेशन (EM-II / UAM)", kn: "ಹಿಂದಿನ ನೋಂದಣಿ (EM-II / UAM)"}
+      need: {en: "Choose \"N/A\" if you never registered before", hi: "पहले कभी रजिस्ट्रेशन नहीं किया तो \"N/A\" चुनें", kn: "ಹಿಂದೆ ನೋಂದಣಿ ಮಾಡಿಲ್ಲದಿದ್ದರೆ \"N/A\" ಆಯ್ಕೆಮಾಡಿ"}
+    - label: {en: "Bank account number and IFSC", hi: "बैंक खाता नंबर और IFSC", kn: "ಬ್ಯಾಂಕ್ ಖಾತೆ ಸಂಖ್ಯೆ ಮತ್ತು IFSC"}
+      private: true
+      tip: {en: "Copy them from your passbook's first page.", hi: "पासबुक के पहले पन्ने से देखकर लिखें।", kn: "ಪಾಸ್‌ಬುಕ್‌ನ ಮೊದಲ ಪುಟದಿಂದ ನೋಡಿ ಬರೆಯಿರಿ."}
+    - label: {en: "Major activity", hi: "मुख्य गतिविधि", kn: "ಮುಖ್ಯ ಚಟುವಟಿಕೆ"}
+      from: category
+      map:
+        food: {en: "Manufacturing", hi: "Manufacturing (उत्पादन)", kn: "Manufacturing (ತಯಾರಿಕೆ)"}
+        cosmetics_soap: {en: "Manufacturing", hi: "Manufacturing (उत्पादन)", kn: "Manufacturing (ತಯಾರಿಕೆ)"}
+        handicraft: {en: "Manufacturing", hi: "Manufacturing (उत्पादन)", kn: "Manufacturing (ತಯಾರಿಕೆ)"}
+        textile: {en: "Manufacturing (or Services if you only stitch for customers)", hi: "Manufacturing (या Services, अगर सिर्फ़ ग्राहकों के लिए सिलाई करती हैं)", kn: "Manufacturing (ಗ್ರಾಹಕರಿಗೆ ಹೊಲಿಗೆ ಮಾತ್ರ ಮಾಡಿದರೆ Services)"}
+        other: {en: "Manufacturing, Services or Trading: choose what fits", hi: "Manufacturing, Services या Trading: जो सही हो", kn: "Manufacturing, Services ಅಥವಾ Trading: ಸೂಕ್ತವಾದುದು"}
+    - label: {en: "NIC code (what you make)", hi: "NIC कोड (आप क्या बनाती हैं)", kn: "NIC ಕೋಡ್ (ನೀವು ಏನು ತಯಾರಿಸುತ್ತೀರಿ)"}
+      from: product
+      tip: {en: "On the portal, search for your product in English (e.g. \"pickle\") and pick the closest match.", hi: "पोर्टल पर अपने सामान का नाम अंग्रेज़ी में खोजें (जैसे \"pickle\") और सबसे मिलता हुआ चुनें।", kn: "ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಉತ್ಪನ್ನವನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹುಡುಕಿ (ಉದಾ: \"pickle\"), ಹತ್ತಿರದ್ದನ್ನು ಆಯ್ಕೆಮಾಡಿ."}
+    - label: {en: "Number of persons employed", hi: "काम करने वाले लोगों की संख्या", kn: "ಕೆಲಸಗಾರರ ಸಂಖ್ಯೆ"}
+      need: {en: "How many people work with you (men and women), including you", hi: "आपके साथ कितने लोग काम करते हैं (पुरुष और महिला), आपको मिलाकर", kn: "ನಿಮ್ಮನ್ನೂ ಸೇರಿ ಎಷ್ಟು ಜನ ಕೆಲಸ ಮಾಡುತ್ತಾರೆ (ಗಂಡು ಮತ್ತು ಹೆಣ್ಣು)"}
+    - label: {en: "Investment in plant and machinery", hi: "मशीनों और उपकरणों में निवेश", kn: "ಯಂತ್ರೋಪಕರಣಗಳಲ್ಲಿ ಹೂಡಿಕೆ"}
+      need: {en: "Rough value of your machines and tools (stove, grinder, sewing machine...)", hi: "आपकी मशीनों और औज़ारों (चूल्हा, ग्राइंडर, सिलाई मशीन...) की लगभग क़ीमत", kn: "ನಿಮ್ಮ ಯಂತ್ರ ಮತ್ತು ಉಪಕರಣಗಳ (ಒಲೆ, ಗ್ರೈಂಡರ್, ಹೊಲಿಗೆ ಯಂತ್ರ...) ಅಂದಾಜು ಬೆಲೆ"}
+    - label: {en: "Turnover (yearly sales)", hi: "टर्नओवर (सालाना बिक्री)", kn: "ವಹಿವಾಟು (ವಾರ್ಷಿಕ ಮಾರಾಟ)"}
+      from: yearly_turnover_rs
+      format: rupees
+      tip: {en: "About this much, from what you told me. If you file income tax or GST returns, the portal may fill it in itself.", hi: "आपने जो बताया उसके हिसाब से लगभग इतना। अगर आप इनकम टैक्स या GST रिटर्न भरती हैं तो पोर्टल यह खुद भर सकता है।", kn: "ನೀವು ಹೇಳಿದಂತೆ ಸುಮಾರು ಇಷ್ಟು. ಆದಾಯ ತೆರಿಗೆ ಅಥವಾ GST ರಿಟರ್ನ್ ಸಲ್ಲಿಸಿದರೆ ಪೋರ್ಟಲ್ ತಾನೇ ತುಂಬಬಹುದು."}
+    - label: {en: "Interested in GeM / TReDS?", hi: "GeM / TReDS में रुचि?", kn: "GeM / TReDS ನಲ್ಲಿ ಆಸಕ್ತಿ?"}
+      need: {en: "Yes or No (GeM lets you sell to government offices)", hi: "हाँ या नहीं (GeM से सरकारी दफ़्तरों को बेच सकती हैं)", kn: "ಹೌದು ಅಥವಾ ಇಲ್ಲ (GeM ಮೂಲಕ ಸರ್ಕಾರಿ ಕಚೇರಿಗಳಿಗೆ ಮಾರಬಹುದು)"}
+    - label: {en: "District Industries Centre (DIC)", hi: "ज़िला उद्योग केंद्र (DIC)", kn: "ಜಿಲ್ಲಾ ಕೈಗಾರಿಕಾ ಕೇಂದ್ರ (DIC)"}
+      from: district
+      tip: {en: "Choose your district's DIC from the list.", hi: "सूची से अपने ज़िले का DIC चुनें।", kn: "ಪಟ್ಟಿಯಿಂದ ನಿಮ್ಮ ಜಿಲ್ಲೆಯ DIC ಆಯ್ಕೆಮಾಡಿ."}
+
+- rule_id: fssai_basic
+  title:
+    en: "FSSAI Basic Registration"
+    hi: "FSSAI बेसिक रजिस्ट्रेशन"
+    kn: "FSSAI ಮೂಲ ನೋಂದಣಿ"
+  portal_url: "https://foscos.fssai.gov.in"
+  source_url: "https://foscos.fssai.gov.in"
+  source_title: "FSSAI FoSCoS portal"
+  source_ids: [fssai_licensing_regs]
+  verified: false
+  steps:
+    - en: "Open foscos.fssai.gov.in, tap \"Apply for Licence/Registration\" and choose your state."
+      hi: "foscos.fssai.gov.in खोलें, \"Apply for Licence/Registration\" दबाएँ और अपना राज्य चुनें।"
+      kn: "foscos.fssai.gov.in ತೆರೆಯಿರಿ, \"Apply for Licence/Registration\" ಒತ್ತಿ ಮತ್ತು ನಿಮ್ಮ ರಾಜ್ಯ ಆಯ್ಕೆಮಾಡಿ."
+    - en: "Choose your kind of business (e.g. Manufacturer) and \"Registration\"; the portal opens Form A."
+      hi: "अपने व्यापार का प्रकार (जैसे Manufacturer) और \"Registration\" चुनें; पोर्टल Form A खोलेगा।"
+      kn: "ನಿಮ್ಮ ವ್ಯಾಪಾರದ ಪ್ರಕಾರ (ಉದಾ: Manufacturer) ಮತ್ತು \"Registration\" ಆಯ್ಕೆಮಾಡಿ; ಪೋರ್ಟಲ್ Form A ತೆರೆಯುತ್ತದೆ."
+    - en: "Fill in Form A using this datasheet: your name, address, food products and sales."
+      hi: "इस डेटाशीट से Form A भरें: आपका नाम, पता, खाने के सामान और बिक्री।"
+      kn: "ಈ ಡೇಟಾಶೀಟ್ ನೋಡಿ Form A ತುಂಬಿ: ನಿಮ್ಮ ಹೆಸರು, ವಿಳಾಸ, ಆಹಾರ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಮಾರಾಟ."
+    - en: "Upload your photo and ID proof, and accept the self-declaration."
+      hi: "अपनी फ़ोटो और पहचान पत्र अपलोड करें, और स्व-घोषणा स्वीकार करें।"
+      kn: "ನಿಮ್ಮ ಫೋಟೋ ಮತ್ತು ಗುರುತಿನ ಪುರಾವೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ, ಸ್ವಯಂ ಘೋಷಣೆ ಒಪ್ಪಿ."
+    - en: "Pay the fee online and save the application reference number. Send me the registration number when you get it."
+      hi: "फ़ीस ऑनलाइन भरें और आवेदन का रेफ़रेंस नंबर सँभालकर रखें। रजिस्ट्रेशन नंबर मिलने पर मुझे भेजें।"
+      kn: "ಶುಲ್ಕವನ್ನು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪಾವತಿಸಿ ಮತ್ತು ಅರ್ಜಿಯ ರೆಫರೆನ್ಸ್ ಸಂಖ್ಯೆ ಉಳಿಸಿ. ನೋಂದಣಿ ಸಂಖ್ಯೆ ಬಂದಾಗ ನನಗೆ ಕಳುಹಿಸಿ."
+  fields:
+    - label: {en: "Name of applicant", hi: "आवेदक का नाम", kn: "ಅರ್ಜಿದಾರರ ಹೆಸರು"}
+      from: name
+      need: {en: "Your full name as on your ID proof", hi: "पहचान पत्र जैसा आपका पूरा नाम", kn: "ಗುರುತಿನ ಪುರಾವೆಯಲ್ಲಿರುವಂತೆ ಪೂರ್ಣ ಹೆಸರು"}
+    - label: {en: "Designation", hi: "पद", kn: "ಹುದ್ದೆ"}
+      fixed: {en: "Proprietor", hi: "Proprietor (मालिक)", kn: "Proprietor (ಮಾಲೀಕರು)"}
+    - label: {en: "Name of business", hi: "व्यापार का नाम", kn: "ವ್ಯಾಪಾರದ ಹೆಸರು"}
+      from: business_name
+      need: {en: "A name for your food business", hi: "अपने खाने के व्यापार का एक नाम", kn: "ನಿಮ್ಮ ಆಹಾರ ವ್ಯಾಪಾರಕ್ಕೆ ಒಂದು ಹೆಸರು"}
+    - label: {en: "Address of premises (where food is made)", hi: "जगह का पता (जहाँ खाना बनता है)", kn: "ಆವರಣದ ವಿಳಾಸ (ಆಹಾರ ತಯಾರಾಗುವ ಸ್ಥಳ)"}
+      from: [district, state]
+      need: {en: "Your full address with PIN code", hi: "पिन कोड के साथ पूरा पता", kn: "ಪಿನ್ ಕೋಡ್ ಸಹಿತ ಪೂರ್ಣ ವಿಳಾಸ"}
+      tip: {en: "Your home kitchen address is fine. Add the house number, street and PIN code.", hi: "घर की रसोई का पता चलेगा। मकान नंबर, गली और पिन कोड भी लिखें।", kn: "ಮನೆಯ ಅಡುಗೆಮನೆಯ ವಿಳಾಸ ಸಾಕು. ಮನೆ ಸಂಖ್ಯೆ, ರಸ್ತೆ ಮತ್ತು ಪಿನ್ ಕೋಡ್ ಸೇರಿಸಿ."}
+    - label: {en: "Kind of business", hi: "व्यापार का प्रकार", kn: "ವ್ಯಾಪಾರದ ಪ್ರಕಾರ"}
+      fixed: {en: "Manufacturer (you make the food)", hi: "Manufacturer (आप खाना बनाती हैं)", kn: "Manufacturer (ನೀವು ಆಹಾರ ತಯಾರಿಸುತ್ತೀರಿ)"}
+      tip: {en: "If you only buy and resell packed food, choose Retailer instead.", hi: "अगर आप सिर्फ़ पैक्ड खाना ख़रीदकर बेचती हैं, तो Retailer चुनें।", kn: "ಪ್ಯಾಕ್ ಮಾಡಿದ ಆಹಾರ ಖರೀದಿಸಿ ಮಾರುತ್ತಿದ್ದರೆ ಮಾತ್ರ Retailer ಆಯ್ಕೆಮಾಡಿ."}
+    - label: {en: "Food products", hi: "खाने के सामान", kn: "ಆಹಾರ ಉತ್ಪನ್ನಗಳು"}
+      from: product
+      tip: {en: "List every food item you make.", hi: "आप जो भी खाने का सामान बनाती हैं, सब लिखें।", kn: "ನೀವು ತಯಾರಿಸುವ ಎಲ್ಲಾ ಆಹಾರ ಪದಾರ್ಥಗಳನ್ನು ಬರೆಯಿರಿ."}
+    - label: {en: "Expected yearly turnover", hi: "अनुमानित सालाना टर्नओवर", kn: "ಅಂದಾಜು ವಾರ್ಷಿಕ ವಹಿವಾಟು"}
+      from: yearly_turnover_rs
+      format: rupees
+      tip: {en: "About this much, from what you told me.", hi: "आपने जो बताया उसके हिसाब से लगभग इतना।", kn: "ನೀವು ಹೇಳಿದಂತೆ ಸುಮಾರು ಇಷ್ಟು."}
+    - label: {en: "Mobile number and email", hi: "मोबाइल नंबर और ईमेल", kn: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಇಮೇಲ್"}
+      need: {en: "Your mobile number and an email ID", hi: "आपका मोबाइल नंबर और एक ईमेल ID", kn: "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಒಂದು ಇಮೇಲ್ ID"}
+    - label: {en: "Photo ID proof (upload)", hi: "फ़ोटो पहचान पत्र (अपलोड)", kn: "ಫೋಟೋ ಗುರುತಿನ ಪುರಾವೆ (ಅಪ್‌ಲೋಡ್)"}
+      need: {en: "A clear photo or scan of your Aadhaar, voter ID or other photo ID", hi: "आधार, वोटर ID या दूसरे फ़ोटो पहचान पत्र की साफ़ फ़ोटो या स्कैन", kn: "ಆಧಾರ್, ಮತದಾರರ ಗುರುತಿನ ಚೀಟಿ ಅಥವಾ ಇತರ ಫೋಟೋ ID ಯ ಸ್ಪಷ್ಟ ಫೋಟೋ ಅಥವಾ ಸ್ಕ್ಯಾನ್"}
+      tip: {en: "If you upload Aadhaar, you may cover the first 8 digits.", hi: "आधार अपलोड करें तो पहले 8 अंक ढक सकती हैं।", kn: "ಆಧಾರ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿದರೆ ಮೊದಲ 8 ಅಂಕಿಗಳನ್ನು ಮುಚ್ಚಬಹುದು."}
+    - label: {en: "Your photo (upload)", hi: "आपकी फ़ोटो (अपलोड)", kn: "ನಿಮ್ಮ ಫೋಟೋ (ಅಪ್‌ಲೋಡ್)"}
+      need: {en: "A recent passport-size photo", hi: "हाल की पासपोर्ट साइज़ फ़ोटो", kn: "ಇತ್ತೀಚಿನ ಪಾಸ್‌ಪೋರ್ಟ್ ಗಾತ್ರದ ಫೋಟೋ"}
+    - label: {en: "Registration for how many years", hi: "कितने साल के लिए रजिस्ट्रेशन", kn: "ಎಷ್ಟು ವರ್ಷಗಳಿಗೆ ನೋಂದಣಿ"}
+      need: {en: "Choose 1 to 5 years; the fee is per year", hi: "1 से 5 साल चुनें; फ़ीस हर साल के हिसाब से है", kn: "1 ರಿಂದ 5 ವರ್ಷ ಆಯ್ಕೆಮಾಡಿ; ಶುಲ್ಕ ಪ್ರತಿ ವರ್ಷಕ್ಕೆ"}
+      tip: {en: "The fee is in your roadmap step. The portal shows the exact amount before you pay.", hi: "फ़ीस आपकी योजना के इस कदम में लिखी है। पोर्टल पेमेंट से पहले सही रक़म दिखाता है।", kn: "ಶುಲ್ಕ ನಿಮ್ಮ ಯೋಜನೆಯ ಈ ಹಂತದಲ್ಲಿದೆ. ಪಾವತಿಗೆ ಮೊದಲು ಪೋರ್ಟಲ್ ಸರಿಯಾದ ಮೊತ್ತ ತೋರಿಸುತ್ತದೆ."}
+    - label: {en: "Self-declaration", hi: "स्व-घोषणा", kn: "ಸ್ವಯಂ ಘೋಷಣೆ"}
+      need: {en: "Read and accept it on the portal", hi: "पोर्टल पर पढ़कर स्वीकार करें", kn: "ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಓದಿ ಒಪ್ಪಿ"}
+      tip: {en: "You promise to follow food safety and hygiene rules.", hi: "आप खाद्य सुरक्षा और साफ़-सफ़ाई के नियम मानने का वादा करती हैं।", kn: "ಆಹಾರ ಸುರಕ್ಷತೆ ಮತ್ತು ಸ್ವಚ್ಛತೆ ನಿಯಮ ಪಾಲಿಸುವುದಾಗಿ ಭರವಸೆ ನೀಡುತ್ತೀರಿ."}

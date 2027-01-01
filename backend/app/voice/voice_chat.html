@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UdyamSaathi voice chat</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light; --leaf: #0d5c4a; --leaf-dark: #083d32; --mist: #e9f1ee; --line: #d5e2dd;
+          --ink: #12291f; --soft: #557066; --gold: #ffb81c; --red: #c8321f; --card: #fff; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; height: 100dvh; display: grid; grid-template-columns: 340px 1fr; background: var(--mist);
+         color: var(--ink); font: 17px/1.55 system-ui, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif; }
+  body.new { grid-template-columns: 1fr; }
+  body.new aside, body.start #new, body.start footer, body.start #progress { display: none; }
+  button, select, input { font: inherit; color: inherit; }
+  button, select, label { cursor: pointer; }
+  button:disabled, select:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+        stroke-linejoin: round; flex: none; }
+
+  /* Her plan, beside the chat */
+  aside { background: var(--leaf-dark); color: #fff; padding: 28px 20px 20px; display: flex; flex-direction: column;
+          min-height: 0; }
+  aside h2 { margin: 0 0 4px; font-size: 24px; line-height: 1.35; }
+  #count { margin: 0; color: #bcd8cf; }
+  .bar { height: 8px; border-radius: 8px; background: #ffffff26; margin: 14px 0 18px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 8px; background: var(--gold); transition: width .6s; }
+  #steps { flex: 1; overflow-y: auto; margin: 0 -8px; padding: 0 8px; }
+  #steps h3, #docs h3 { margin: 16px 0 4px; font-size: 14px; font-weight: 600; color: #9cc2b6; }
+  #steps button { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 0; background: none;
+                  padding: 9px 10px; border-radius: 12px; font-size: 16px; line-height: 1.4; }
+  #steps button:not(:disabled):hover { background: #ffffff17; }
+  #steps button.next { background: #ffffff1f; font-weight: 600; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #7fae9f; display: grid; place-items: center; flex: none; }
+  .next .dot { border-color: var(--gold); }
+  .done .dot { background: var(--gold); border-color: var(--gold); color: var(--leaf-dark); }
+  .done .dot svg { width: 14px; height: 14px; stroke-width: 3.5; }
+  #docs a { display: flex; gap: 12px; align-items: center; color: #fff; text-decoration: none; padding: 9px 10px; border-radius: 12px;
+            font-size: 16px; line-height: 1.4; }
+  #docs a:hover { background: #ffffff17; }
+  #planWide { margin-top: 16px; background: #fff; color: var(--leaf-dark); border: 0; border-radius: 14px; padding: 12px; font-weight: 600; }
+
+  /* The chat */
+  .room { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  header { display: flex; align-items: center; gap: 10px; padding: 14px 20px; background: var(--card);
+           border-bottom: 1px solid var(--line); }
+  h1 { font-size: 20px; margin: 0 auto 0 0; color: var(--leaf); white-space: nowrap; }
+  header button, header select { height: 42px; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+                                 padding: 0 12px; font-size: 15px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  header button:hover:enabled { background: var(--mist); }
+  #plan { background: var(--leaf); color: #fff; border-color: var(--leaf); display: none; }
+  #progress { padding: 8px 20px; text-align: center; font-size: 15px; color: var(--leaf); }
+  #progress.stopped { background: #fde7e3; color: #8c1f10; }
+  #progress:empty, #try:empty { display: none; }
+  #chat { flex: 1; overflow-y: auto; }
+  #log { max-width: 740px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-height: 100%;
+         justify-content: flex-end; }
+  .msg { max-width: 82%; padding: 12px 16px; border-radius: 6px 20px 20px 20px; background: var(--card); white-space: pre-wrap;
+         overflow-wrap: anywhere; align-self: flex-start; box-shadow: 0 1px 2px #12291f14; }
+  .me { align-self: flex-end; background: var(--leaf); color: #fff; border-radius: 20px 6px 20px 20px; }
+  .msg a { color: var(--leaf); }
+  .me a { color: #fff; }
+  .msg img { display: block; max-width: 100%; max-height: 420px; border-radius: 12px; }
+  .msg a.file { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+                background: var(--mist); font-weight: 600; text-decoration: none; }
+  .voice { display: flex; align-items: center; gap: 12px; width: 250px; max-width: 100%; }
+  .voice button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--leaf); color: #fff; display: grid;
+                  place-items: center; flex: none; }
+  .voice button svg { width: 18px; height: 18px; fill: currentColor; }
+  .voice .bar { flex: 1; margin: 0; height: 6px; background: var(--line); }
+  .voice .bar i { background: var(--leaf); transition: none; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .options button { background: var(--card); color: var(--leaf); border: 1.5px solid var(--leaf); border-radius: 12px; padding: 9px 16px;
+                    text-align: left; font-weight: 600; }
+  .options button:hover:enabled { background: var(--leaf); color: #fff; }
+  .dots { display: flex; gap: 6px; padding: 18px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); animation: wait 1.2s infinite; }
+  .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes wait { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+
+  /* The first screen */
+  .hello { margin: auto; text-align: center; width: 100%; max-width: 660px; }
+  .hello .badge { width: 92px; height: 92px; margin: 0 auto 20px; border-radius: 50%; background: var(--gold); color: var(--leaf-dark);
+                  display: grid; place-items: center; }
+  .hello .badge svg { width: 42px; height: 42px; }
+  .hello h2 { margin: 0; font-size: clamp(26px, 5vw, 38px); line-height: 1.3; color: var(--leaf); text-wrap: balance; }
+  .hello > p { margin: 8px 0 28px; font-size: 19px; color: var(--soft); }
+  .languages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .languages button { background: var(--card); border: 2px solid transparent; border-radius: 20px; padding: 22px 14px; line-height: 1.4;
+                      box-shadow: 0 1px 2px #12291f14; }
+  .languages button:hover:enabled { border-color: var(--gold); }
+  .languages b { display: block; font-size: 24px; color: var(--leaf); }
+  .languages span { font-size: 15px; color: var(--soft); }
+  @media (max-width: 560px) { .languages { grid-template-columns: 1fr; } .languages button { padding: 14px; } }
+
+  /* A step is finished */
+  #toast { position: fixed; top: 84px; left: 50%; transform: translate(-50%, -160px); z-index: 5; display: flex; align-items: center;
+           gap: 12px; padding: 12px 20px 12px 14px; border-radius: 16px; background: var(--gold); color: var(--leaf-dark); font-weight: 600;
+           box-shadow: 0 10px 30px #083d3240; visibility: hidden; transition: transform .45s cubic-bezier(.2, 1.3, .4, 1), visibility 0s .45s; }
+  #toast.show { transform: translate(-50%, 0); visibility: visible; transition-delay: 0s; }
+  #toast svg { stroke-width: 3; }
+
+  /* Talking and typing */
+  footer { background: var(--card); border-top: 1px solid var(--line); padding: 14px 20px 16px; }
+  footer > * { max-width: 700px; margin-left: auto; margin-right: auto; }
+  #try { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
+  #try button { flex: none; background: var(--mist); color: var(--leaf); border: 0; border-radius: 12px; padding: 8px 14px; font-size: 15px; }
+  #try button:hover:enabled { background: var(--line); }
+  .talk { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; }
+  #mic { --level: 0; width: 72px; height: 72px; border: 0; border-radius: 50%; background: var(--gold); color: var(--leaf-dark);
+         display: grid; place-items: center; box-shadow: 0 0 0 calc(var(--level) * 22px) #c8321f33; transition: box-shadow .1s, background .2s; }
+  #mic svg { width: 34px; height: 34px; }
+  #mic.listening { background: var(--red); color: #fff; }
+  #status { color: var(--soft); }
+  form { display: flex; gap: 8px; margin-top: 12px; padding: 6px; background: var(--mist); border-radius: 18px; }
+  form input[type=text] { flex: 1; min-width: 0; border: 0; background: none; padding: 8px; outline: none; }
+  form:focus-within { box-shadow: 0 0 0 2px var(--leaf); }
+  form input::placeholder { color: var(--soft); opacity: 1; }
+  form button { height: 44px; border: 0; border-radius: 13px; padding: 0 14px; background: none; color: var(--leaf); display: flex;
+                align-items: center; gap: 8px; font-weight: 600; }
+  #photo:hover:enabled { background: var(--line); }
+  #sendBtn { background: var(--leaf); color: #fff; }
+  .toggles { display: grid; gap: 6px; font-size: 14px; line-height: 1.35; }
+  .toggles label { display: flex; align-items: center; gap: 8px; }
+  .toggles input { appearance: none; flex: none; width: 36px; height: 22px; margin: 0; border-radius: 22px; background: #9fb5ad; position: relative;
+                   cursor: pointer; transition: background .2s; }
+  .toggles input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+                          background: #fff; transition: transform .2s; }
+  .toggles input:checked { background: var(--leaf); }
+  .toggles input:checked::after { transform: translateX(14px); }
+
+  dialog { border: 0; border-radius: 20px; padding: 24px; max-width: 400px; color: var(--ink); }
+  dialog::backdrop { background: #083d3299; }
+  dialog p { margin: 0 0 20px; }
+  dialog div { display: flex; flex-wrap: wrap; gap: 10px; }
+  dialog button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 14px; }
+  dialog #yes { background: var(--red); border-color: var(--red); color: #fff; }
+
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; }
+    aside { display: none; }
+    #plan { display: flex; }
+  }
+  @media (max-width: 560px) {
+    header { padding: 10px 12px; gap: 6px; }
+    h1 { font-size: 17px; }
+    header button, header select { padding: 0 10px; }
+    #new span, #sendBtn span { display: none; }
+    .msg { max-width: 90%; }
+    footer { padding: 12px; }
+    #mic { width: 68px; height: 68px; }
+    .talk { grid-template-columns: 1fr; justify-items: center; gap: 8px; text-align: center; }
+    .toggles { order: 3; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="new start">
+<svg hidden>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6v20h12V6zM14 2v4h4M9 13h6M9 17h6"/></symbol>
+</svg>
+<aside>
+  <h2 data-t="plan"></h2>
+  <p id="count"></p>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="steps"></div>
+  <div id="docs"></div>
+  <button id="planWide" data-t="openPlan"></button>
+</aside>
+<div class="room">
+  <header>
+    <h1 data-t="name"></h1>
+    <button id="plan" hidden><svg><use href="#i-plan"/></svg><span data-t="plan"></span></button>
+    <select id="lang"><option value="" hidden>Language</option><option value="hi">हिंदी</option><option value="kn">ಕನ್ನಡ</option><option value="en">English</option></select>
+    <button id="new"><svg><use href="#i-new"/></svg><span data-t="fresh"></span></button>
+  </header>
+  <div id="progress"></div>
+  <main id="chat"><div id="log" aria-live="polite"></div></main>
+  <footer>
+    <div id="try"></div>
+    <div class="talk">
+      <div class="toggles">
+        <label><input type="checkbox" id="auto" checked><span data-t="auto"></span></label>
+        <label><input type="checkbox" id="speak" checked><span data-t="speak"></span></label>
+      </div>
+      <button id="mic"><svg><use href="#i-mic"/></svg></button>
+      <div id="status" role="status"></div>
+    </div>
+    <form id="typed">
+      <button type="button" id="photo"><svg><use href="#i-photo"/></svg></button>
+      <input type="file" id="file" accept="image/*" hidden>
+      <input type="text" id="text" autocomplete="off">
+      <button id="sendBtn"><span data-t="send"></span><svg><use href="#i-send"/></svg></button>
+    </form>
+  </footer>
+</div>
+<div id="toast" role="status"><svg><use href="#i-check"/></svg><span></span></div>
+<dialog id="ask"><p data-t="freshAsk"></p><div><button id="no" data-t="cancel"></button><button id="yes" data-t="fresh"></button></div></dialog>
+<script>
+const $ = (id) => document.getElementById(id);
+// How long the mic waits. Before she has a plan she answers many questions at once, so she
+// gets more time to think between them.
+const WAIT = { silence: 1800, noSpeech: 8000, max: 60000 }, LONG_WAIT = { silence: 4000, noSpeech: 20000, max: 120000 };
+// Keep the newest message in view, also while pictures load.
+new ResizeObserver(() => { $("chat").scrollTop = $("chat").scrollHeight; }).observe($("log"));
+// Every fixed word on this page, in the three languages.
+const TEXT = {
+  en: { name: "UdyamSaathi", plan: "My plan", openPlan: "Open the full plan", fresh: "Start again", cancel: "Cancel", send: "Send",
+    freshAsk: "Start again as a new person? The bot will not know this business or plan in the new chat.",
+    auto: "Listen again after each reply", speak: "Speak every reply", type: "Or type here", photo: "Send a product photo",
+    mic: "Start or stop speaking", language: "Language", docs: "My documents", example: "Try an example", stepDone: "Step done:", play: "Play or pause", open: "Open", yourPhoto: "Your photo", botPhoto: "Picture from UdyamSaathi",
+    idle: "Tap the mic and speak", listening: "Listening… tap to send", thinking: "Thinking…", speaking: "Speaking… tap to interrupt",
+    starting: "Starting the microphone…", allowMic: "Please allow the microphone in your browser, then tap the mic",
+    notHeard: "I didn't hear anything. Tap the mic and speak", badPhoto: "This photo can't be opened. Please try a JPG or PNG",
+    pressPlay: "Press play to hear the reply", unreachable: "Couldn't reach the bot. Is the app running?",
+    stopped: "The app has stopped. Start web_demo.py again in the Terminal and keep it open.",
+    choose: "Choose a language to start", back: "Welcome back! Tap the mic to carry on.",
+    steps: (done, all) => `${done} of ${all} steps done`, left: (n) => `Getting to know your business: ${n} answers to go` },
+  hi: { name: "उद्यमसाथी", plan: "मेरा प्लान", openPlan: "पूरा प्लान खोलें", fresh: "नई शुरुआत", cancel: "रहने दें", send: "भेजें",
+    freshAsk: "नए व्यक्ति की तरह फिर से शुरू करें? नई बातचीत में आपके इस व्यापार और प्लान की जानकारी नहीं होगी।",
+    auto: "हर जवाब के बाद फिर सुनें", speak: "हर जवाब बोलकर सुनाएँ", type: "या यहाँ लिखें", photo: "सामान की फ़ोटो भेजें",
+    mic: "बोलना शुरू या बंद करें", language: "भाषा", docs: "मेरे दस्तावेज़", example: "एक उदाहरण आज़माएँ", stepDone: "कदम पूरा:", play: "चलाएँ या रोकें", open: "खोलें:", yourPhoto: "आपकी फ़ोटो", botPhoto: "उद्यमसाथी की भेजी तस्वीर",
+    idle: "माइक दबाएँ और बोलें", listening: "सुन रही हूँ… भेजने के लिए दबाएँ", thinking: "सोच रही हूँ…", speaking: "बोल रही हूँ… रोकने के लिए दबाएँ",
+    starting: "माइक चालू हो रहा है…", allowMic: "ब्राउज़र में माइक की अनुमति दें, फिर माइक दबाएँ",
+    notHeard: "कुछ सुनाई नहीं दिया। माइक दबाएँ और बोलें", badPhoto: "यह फ़ोटो नहीं खुल रही। JPG या PNG फ़ोटो भेजें",
+    pressPlay: "जवाब सुनने के लिए प्ले दबाएँ", unreachable: "उद्यमसाथी से संपर्क नहीं हो पाया। क्या ऐप चल रहा है?",
+    stopped: "ऐप बंद हो गया है। Terminal में web_demo.py फिर से चलाएँ और उसे खुला रखें।",
+    choose: "शुरू करने के लिए भाषा चुनें", back: "फिर से स्वागत है! आगे बढ़ने के लिए माइक दबाएँ।",
+    steps: (done, all) => `${all} में से ${done} कदम पूरे`, left: (n) => `आपके व्यापार को समझ रहे हैं: ${n} जवाब बाकी` },
+  kn: { name: "ಉದ್ಯಮಸಾಥಿ", plan: "ನನ್ನ ಯೋಜನೆ", openPlan: "ಪೂರ್ಣ ಯೋಜನೆ ತೆರೆಯಿರಿ", fresh: "ಹೊಸದಾಗಿ ಶುರು", cancel: "ಬೇಡ", send: "ಕಳುಹಿಸಿ",
+    freshAsk: "ಹೊಸ ವ್ಯಕ್ತಿಯಾಗಿ ಮತ್ತೆ ಶುರು ಮಾಡಬೇಕೇ? ಹೊಸ ಮಾತುಕತೆಯಲ್ಲಿ ನಿಮ್ಮ ಈ ವ್ಯಾಪಾರ ಮತ್ತು ಯೋಜನೆಯ ಮಾಹಿತಿ ಇರುವುದಿಲ್ಲ.",
+    auto: "ಪ್ರತಿ ಉತ್ತರದ ನಂತರ ಮತ್ತೆ ಕೇಳಿ", speak: "ಪ್ರತಿ ಉತ್ತರವನ್ನು ಓದಿ ಹೇಳಿ", type: "ಅಥವಾ ಇಲ್ಲಿ ಬರೆಯಿರಿ", photo: "ಉತ್ಪನ್ನದ ಫೋಟೋ ಕಳುಹಿಸಿ",
+    mic: "ಮಾತು ಶುರು ಅಥವಾ ನಿಲ್ಲಿಸಿ", language: "ಭಾಷೆ", docs: "ನನ್ನ ದಾಖಲೆಗಳು", example: "ಒಂದು ಉದಾಹರಣೆ ನೋಡಿ", stepDone: "ಹಂತ ಮುಗಿದಿದೆ:", play: "ಪ್ಲೇ ಅಥವಾ ನಿಲ್ಲಿಸಿ", open: "ತೆರೆಯಿರಿ:", yourPhoto: "ನಿಮ್ಮ ಫೋಟೋ", botPhoto: "ಉದ್ಯಮಸಾಥಿ ಕಳುಹಿಸಿದ ಚಿತ್ರ",
+    idle: "ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ", listening: "ಕೇಳುತ್ತಿದ್ದೇನೆ… ಕಳುಹಿಸಲು ಒತ್ತಿ", thinking: "ಯೋಚಿಸುತ್ತಿದ್ದೇನೆ…", speaking: "ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ… ನಿಲ್ಲಿಸಲು ಒತ್ತಿ",
+    starting: "ಮೈಕ್ ಶುರುವಾಗುತ್ತಿದೆ…", allowMic: "ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮೈಕ್‌ಗೆ ಅನುಮತಿ ಕೊಡಿ, ನಂತರ ಮೈಕ್ ಒತ್ತಿ",
+    notHeard: "ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ", badPhoto: "ಈ ಫೋಟೋ ತೆರೆಯುತ್ತಿಲ್ಲ. JPG ಅಥವಾ PNG ಕಳುಹಿಸಿ",
+    pressPlay: "ಉತ್ತರ ಕೇಳಲು ಪ್ಲೇ ಒತ್ತಿ", unreachable: "ಉದ್ಯಮಸಾಥಿಯನ್ನು ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ. ಆ್ಯಪ್ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ?",
+    stopped: "ಆ್ಯಪ್ ನಿಂತಿದೆ. Terminal ನಲ್ಲಿ web_demo.py ಮತ್ತೆ ಶುರು ಮಾಡಿ, ತೆರೆದಿಡಿ.",
+    choose: "ಶುರು ಮಾಡಲು ಭಾಷೆ ಆರಿಸಿ", back: "ಮತ್ತೆ ಸ್ವಾಗತ! ಮುಂದುವರಿಸಲು ಮೈಕ್ ಒತ್ತಿ.",
+    steps: (done, all) => `${all} ರಲ್ಲಿ ${done} ಹಂತಗಳು ಮುಗಿದಿವೆ`, left: (n) => `ನಿಮ್ಮ ವ್ಯಾಪಾರವನ್ನು ತಿಳಿದುಕೊಳ್ಳುತ್ತಿದ್ದೇವೆ: ಇನ್ನೂ ${n} ಉತ್ತರಗಳು` },
+};
+// Things to ask once her plan is ready, in her language.
+const TRY = {
+  en: ["What is my next step?", "How do I apply for Udyam?", "What loans can I get?", "What is FSSAI?"],
+  hi: ["मेरा अगला कदम क्या है?", "उद्यम के लिए आवेदन कैसे करूँ?", "मुझे कौन सा लोन मिल सकता है?", "FSSAI क्या है?"],
+  kn: ["ನನ್ನ ಮುಂದಿನ ಹೆಜ್ಜೆ ಏನು?", "ಉದ್ಯಮ್‌ಗೆ ಹೇಗೆ ಅರ್ಜಿ ಹಾಕುವುದು?", "ನನಗೆ ಯಾವ ಸಾಲ ಸಿಗಬಹುದು?", "FSSAI ಎಂದರೇನು?"],
+};
+// A made-up business that answers every question at once, for trying the app quickly.
+const EXAMPLE = {
+  en: "I make mango pickle at home in Mysuru city, Karnataka. I sell to neighbours and on WhatsApp, only in Karnataka. My sales are about 15,000 rupees a month. I have Aadhaar, PAN and a bank account. I have no registrations yet. I want to sell online and get a loan. Please make my plan.",
+  hi: "मैं मैसूर शहर, कर्नाटक में घर पर आम का अचार बनाती हूँ। मैं पड़ोस में और WhatsApp पर बेचती हूँ, सिर्फ़ कर्नाटक में। महीने की बिक्री लगभग 15,000 रुपये है। मेरे पास आधार, पैन और बैंक खाता है। अभी कोई रजिस्ट्रेशन नहीं है। मैं ऑनलाइन बेचना और लोन लेना चाहती हूँ। मेरा प्लान बना दीजिए।",
+  kn: "ನಾನು ಕರ್ನಾಟಕದ ಮೈಸೂರು ನಗರದಲ್ಲಿ ಮನೆಯಲ್ಲೇ ಮಾವಿನಕಾಯಿ ಉಪ್ಪಿನಕಾಯಿ ಮಾಡುತ್ತೇನೆ. ನೆರೆಹೊರೆಯವರಿಗೆ ಮತ್ತು WhatsApp ನಲ್ಲಿ ಮಾರುತ್ತೇನೆ, ಕರ್ನಾಟಕದಲ್ಲಿ ಮಾತ್ರ. ತಿಂಗಳಿಗೆ ಸುಮಾರು 15,000 ರೂಪಾಯಿ ಮಾರಾಟ. ನನ್ನ ಬಳಿ ಆಧಾರ್, ಪ್ಯಾನ್ ಮತ್ತು ಬ್ಯಾಂಕ್ ಖಾತೆ ಇದೆ. ಇನ್ನೂ ಯಾವುದೇ ನೋಂದಣಿ ಇಲ್ಲ. ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಮಾರಬೇಕು ಮತ್ತು ಸಾಲ ಬೇಕು. ನನ್ನ ಯೋಜನೆ ಮಾಡಿಕೊಡಿ.",
+};
+// The first screen, before she has chosen a language.
+const HELLO = [["hi", "हिंदी", "बोलकर अपना व्यापार बढ़ाएँ"], ["kn", "ಕನ್ನಡ", "ಮಾತನಾಡಿ, ವ್ಯಾಪಾರ ಬೆಳೆಸಿ"], ["en", "English", "Grow your business by talking"]];
+let waId = localStorage.getItem("voiceChatId") || newId();
+let state = "idle";      // idle | listening | thinking | speaking
+let recording = null;    // { stop(send) } while listening
+let player = null;       // the voice note being played
+let T = TEXT.en;         // the page's words, in her language
+let finished = null;     // the steps that were done when we last looked
+let note = "";           // which TEXT the status line shows instead of the state's own
+
+function icon(name) {
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), use = document.createElementNS(ns, "use");
+  use.setAttribute("href", "#i-" + name);
+  svg.append(use);
+  return svg;
+}
+
+function setLanguage(language) {
+  T = TEXT[language] || TEXT.en;
+  document.documentElement.lang = language || "en";
+  $("lang").value = language || "";
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = T[el.dataset.t];
+  $("text").placeholder = T.type;
+  for (const [id, key] of [["text", "type"], ["photo", "photo"], ["mic", "mic"], ["lang", "language"], ["new", "fresh"], ["plan", "plan"], ["sendBtn", "send"]])
+    $(id).ariaLabel = $(id).title = T[key];
+  $("status").textContent = T[note || state];
+}
+
+function newId() {
+  const id = "91000" + String(Math.floor(Math.random() * 1e7)).padStart(7, "0");
+  localStorage.setItem("voiceChatId", id);
+  return id;
+}
+
+function setState(next, noteKey = "") {
+  state = next;
+  note = noteKey;
+  $("status").textContent = T[note || next];
+  $("mic").replaceChildren(icon(next === "listening" ? "stop" : "mic"));
+  $("mic").classList.toggle("listening", next === "listening");
+  $("mic").style.setProperty("--level", 0);
+  lockButtons();
+}
+
+function lockButtons() {
+  for (const b of document.querySelectorAll("#mic, #new, #lang, #typed button, #try button, #steps button, .options button, .languages button"))
+    b.disabled = state === "thinking";
+}
+
+function bubble(text, mine) {
+  const div = document.createElement("div");
+  div.className = mine ? "msg me" : "msg";
+  // Links are clickable and *bold* is bold; everything else stays plain text.
+  for (const part of (text || "").split(/(https?:\/\/\S+|\*[^*\n]+\*)/)) {
+    if (/^https?:\/\//.test(part)) div.append(link(part, part));
+    else if (/^\*[^*\n]+\*$/.test(part)) div.append(Object.assign(document.createElement("b"), { textContent: part.slice(1, -1) }));
+    else div.append(part);
+  }
+  $("log").append(div);
+  return div;
+}
+
+function link(url, text) {
+  const a = document.createElement("a");
+  Object.assign(a, { href: url, textContent: text, target: "_blank", rel: "noopener" });
+  return a;
+}
+
+// A voice note: play/pause and how far it is.
+function voiceNote(url) {
+  const audio = new Audio(url), box = document.createElement("div"), button = document.createElement("button");
+  const bar = document.createElement("div"), fill = document.createElement("i");
+  box.className = "voice";
+  bar.className = "bar";
+  bar.append(fill);
+  button.ariaLabel = T.play;
+  button.append(icon("play"));
+  button.onclick = () => {
+    if (!audio.paused) {
+      audio.pause();
+      if (player === audio) { player = null; setState("idle"); }
+    } else if (state !== "thinking") {
+      if (recording) recording.stop(false);
+      playNote(audio, false);
+    }
+  };
+  audio.onplay = () => button.replaceChildren(icon("pause"));
+  audio.onpause = () => button.replaceChildren(icon("play"));
+  audio.ontimeupdate = () => { fill.style.width = (100 * audio.currentTime / audio.duration || 0) + "%"; };
+  box.append(button, bar);
+  bubble("").append(box);
+  return audio;
+}
+
+function playNote(audio, thenListen) {
+  stopPlaying();
+  setState("speaking");
+  player = audio;
+  audio.onended = () => {
+    if (player !== audio) return;
+    player = null;
+    if (thenListen && $("auto").checked) listen(); else setState("idle");
+  };
+  audio.play().catch(() => { if (player === audio) { player = null; setState("idle", "pressPlay"); } });
+}
+
+// Buttons to answer with. `options` are [{ id, title }]; without an id the title is sent as text.
+function optionButtons(options) {
+  const box = document.createElement("div");
+  box.className = "options";
+  for (const o of options) {
+    const b = document.createElement("button");
+    b.textContent = o.title;
+    b.onclick = () => { bubble(o.title, true); send({ text: o.title, option_id: o.id || "" }); };
+    box.append(b);
+  }
+  return box;
+}
+
+function showReply(m) {
+  const c = m[m.type];
+  if (m.type === "text") {
+    const heard = c.body.match(/^🎤 _([\s\S]*)_$/);  // what the bot heard her say
+    bubble(heard ? "🎤 " + heard[1] : c.body, !!heard);
+  } else if (m.type === "audio" && m.media_url) {
+    return voiceNote(m.media_url);
+  } else if (m.type === "interactive") {
+    const options = c.type === "button" ? c.action.buttons.map((b) => b.reply)
+                                        : c.action.sections.flatMap((s) => s.rows);
+    bubble(c.body.text).append(optionButtons(options));
+  } else if (m.media_url) {
+    const div = bubble(c.caption ? c.caption + "\n" : "");
+    if (m.type === "image") {
+      const img = document.createElement("img");
+      Object.assign(img, { src: m.media_url, alt: c.caption || T.botPhoto });
+      const open = link(m.media_url, "");
+      open.append(img);
+      div.append(open);
+      return null;
+    }
+    const file = link(m.media_url, T.open + " " + (c.filename || m.type));
+    file.className = "file";
+    file.prepend(icon("file"));
+    div.append(file);
+  }
+  return null;
+}
+
+async function send(message) {
+  if (state === "thinking") return;
+  stopPlaying();
+  if (recording) recording.stop(false);
+  const spoken = message instanceof Blob;
+  setState("thinking");
+  const dots = bubble("");
+  dots.classList.add("dots");
+  dots.append(...[1, 2, 3].map(() => document.createElement("i")));
+  let audio = null;
+  try {
+    const resp = await fetch("/dev/voice-chat/send?wa_id=" + waId + "&speak=" + $("speak").checked, {
+      method: "POST",
+      headers: { "Content-Type": spoken ? message.type : "application/json" },
+      body: spoken ? message : JSON.stringify(message),
+    });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const { replies } = await resp.json();
+    await refresh().catch(() => {});  // first, so a new language is used for these replies
+    dots.remove();
+    for (const m of replies) audio = showReply(m) || audio;
+  } catch (e) {
+    console.error(e);
+    dots.remove();
+    return setState("idle", "unreachable");
+  }
+  // The switch may have been turned off while she waited.
+  if (!audio || !$("speak").checked) return setState("idle");
+  playNote(audio, true);
+}
+
+// How far she is: questions left, or steps done. Also the plan link and things to try.
+async function refresh() {
+  const s = await (await fetch("/dev/state?wa_id=" + waId)).json();
+  setLanguage(s.language);
+  document.body.classList.toggle("start", !s.language);
+  const done = s.tasks.filter((t) => t.status === "done").length;
+  const steps = T.steps(done, s.tasks.length);
+  if (!$("progress").classList.contains("stopped"))
+    $("progress").textContent = !s.language ? T.choose : s.tasks.length ? (innerWidth > 900 ? "" : steps)
+      : s.missing_fields.length ? T.left(s.missing_fields.length) : "";
+  $("plan").hidden = !s.tasks.length;
+  document.body.classList.toggle("new", !s.tasks.length);
+  $("plan").onclick = $("planWide").onclick = () => window.open(s.journey_link, "_blank", "noopener");
+  $("count").textContent = steps;
+  $("fill").style.width = (100 * done / s.tasks.length || 0) + "%";
+  if (s.tasks.length) showSteps(s.journey_link.split("/").pop()).catch(() => {});
+  $("try").replaceChildren(...(s.tasks.length ? (TRY[s.language] || []).map((text) => [text, text])
+      : s.language && !s.profile.product ? [[T.example, EXAMPLE[s.language]]] : []).map(([label, text]) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.onclick = () => { bubble(text, true); send({ text }); };
+    return b;
+  }));
+  lockButtons();
+  return s;
+}
+
+// Her steps, beside the chat. Tapping one asks the bot about it.
+async function showSteps(token) {
+  const plan = await (await fetch("/api/journey/" + token)).json();
+  $("steps").replaceChildren(...plan.stages.filter((stage) => stage.tasks.length).flatMap((stage) => [
+    Object.assign(document.createElement("h3"), { textContent: stage.title }),
+    ...stage.tasks.map((task) => {
+      const b = document.createElement("button"), dot = document.createElement("span");
+      dot.className = "dot";
+      if (task.status === "done") { b.className = "done"; dot.append(icon("check")); }
+      else if (task.rule_id === plan.next_step) b.className = "next";
+      b.title = task.status_label;
+      b.append(dot, task.title);
+      b.onclick = () => { bubble(task.title, true); send({ text: task.title, option_id: "opt:task_" + task.rule_id }); };
+      return b;
+    })]));
+  const tasks = plan.stages.flatMap((stage) => stage.tasks), done = tasks.filter((task) => task.status === "done");
+  const fresh = finished && done.find((task) => !finished.has(task.rule_id));
+  if (fresh) celebrate(fresh.title);
+  finished = new Set(done.map((task) => task.rule_id));
+  // Her newest documents, each one once.
+  const docs = plan.documents.filter((d, i, all) => all.findIndex((x) => x.title === d.title) === i).slice(0, 3);
+  $("docs").replaceChildren(...(docs.length ? [Object.assign(document.createElement("h3"), { textContent: T.docs })] : []),
+    ...docs.map((d) => { const a = link(d.url, d.title || d.kind); a.prepend(icon("file")); return a; }));
+  lockButtons();
+}
+
+function celebrate(title) {
+  $("toast").lastElementChild.textContent = T.stepDone + " " + title;
+  $("toast").classList.add("show");
+  setTimeout(() => $("toast").classList.remove("show"), 5000);
+}
+
+function showHello() {
+  const box = document.createElement("div"), badge = document.createElement("div"), languages = document.createElement("div");
+  box.className = "hello";
+  badge.className = "badge";
+  badge.append(icon("mic"));
+  languages.className = "languages";
+  languages.append(...HELLO.map(([code, name, line]) => {
+    const b = document.createElement("button");
+    b.lang = code;
+    b.append(Object.assign(document.createElement("b"), { textContent: name }), Object.assign(document.createElement("span"), { textContent: line }));
+    b.onclick = () => { box.remove(); send({ text: name, option_id: "lang_" + code }); };
+    return b;
+  }));
+  box.append(badge, Object.assign(document.createElement("h2"), { textContent: "उद्यमसाथी  ಉದ್ಯಮಸಾಥಿ  UdyamSaathi" }),
+    Object.assign(document.createElement("p"), { textContent: "नमस्ते · ನಮಸ್ಕಾರ · Hello" }), languages);
+  $("log").replaceChildren(box);
+  setState("idle");
+}
+
+// The end of the last conversation, so she can see where she stopped.
+async function showHistory() {
+  const resp = await fetch("/dev/voice-chat/history?wa_id=" + waId);
+  if (!resp.ok) return;
+  const { messages } = await resp.json();
+  messages.forEach((m, i) => {
+    const div = bubble(m.text, m.role === "user");
+    if (i === messages.length - 1 && m.options.length) div.append(optionButtons(m.options.map((title) => ({ title }))));
+  });
+}
+
+// Make a photo smaller, and a JPEG, before sending it.
+async function sendPhoto(file) {
+  let jpeg;
+  try {
+    const pic = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(pic.width, pic.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(pic.width * scale);
+    canvas.height = Math.round(pic.height * scale);
+    canvas.getContext("2d").drawImage(pic, 0, 0, canvas.width, canvas.height);
+    jpeg = await new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.9));
+  } catch (e) {
+    return setState("idle", "badPhoto");
+  }
+  const img = document.createElement("img");
+  Object.assign(img, { src: URL.createObjectURL(jpeg), alt: T.yourPhoto });
+  bubble("", true).append(img);
+  send(jpeg);
+}
+
+function stopPlaying() {
+  if (player) { const p = player; player = null; p.pause(); }
+}
+
+async function listen() {
+  stopPlaying();
+  setState("thinking", "starting");
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    return setState("idle", "allowMic");
+  }
+  const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"]
+    .find((t) => MediaRecorder.isTypeSupported(t));
+  const rec = new MediaRecorder(stream, type ? { mimeType: type } : {});
+  const chunks = [];
+  rec.ondataavailable = (e) => chunks.push(e.data);
+
+  // Stop by itself when she stops talking.
+  const ctx = new AudioContext();
+  const analyser = ctx.createAnalyser();
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  const samples = new Float32Array(analyser.fftSize);
+  const started = performance.now();
+  const wait = document.body.classList.contains("new") ? LONG_WAIT : WAIT;
+  let lastSound = 0, noise = 0.01, sending = false;
+  const timer = setInterval(() => {
+    analyser.getFloatTimeDomainData(samples);
+    const level = Math.sqrt(samples.reduce((sum, x) => sum + x * x, 0) / samples.length);
+    const now = performance.now();
+    $("mic").style.setProperty("--level", Math.min(1, level * 12));
+    if (level > Math.max(0.012, noise * 2.5)) lastSound = now;
+    else noise = noise * 0.95 + level * 0.05;  // follow the room's background noise
+    if (lastSound ? now - lastSound > wait.silence || now - started > wait.max
+                  : now - started > wait.noSpeech) stop(!!lastSound);
+  }, 100);
+
+  function stop(shouldSend) {
+    if (!recording) return;
+    recording = null;
+    sending = shouldSend;
+    clearInterval(timer);
+    rec.stop();
+    ctx.close();
+    setState("idle", shouldSend ? "" : "notHeard");
+  }
+  rec.onstop = () => {
+    stream.getTracks().forEach((t) => t.stop());
+    if (sending) send(new Blob(chunks, { type: (rec.mimeType || "audio/webm").split(";")[0] }));
+  };
+  recording = { stop };
+  rec.start();
+  setState("listening");
+}
+
+// Switched off while speaking: stop at once.
+$("speak").onchange = () => {
+  if (!$("speak").checked && state === "speaking") { stopPlaying(); setState("idle"); }
+};
+$("mic").onclick = () => (recording ? recording.stop(true) : listen());
+$("typed").onsubmit = (e) => {
+  e.preventDefault();
+  const text = $("text").value.trim();
+  if (!text || state === "thinking") return;
+  $("text").value = "";
+  bubble(text, true);
+  send({ text });
+};
+$("photo").onclick = () => $("file").click();
+$("file").onchange = () => {
+  const [file] = $("file").files;
+  $("file").value = "";
+  if (file && state !== "thinking") sendPhoto(file);
+};
+$("lang").onchange = () => {
+  const title = $("lang").selectedOptions[0].textContent, option_id = "lang_" + $("lang").value;
+  for (const hello of document.querySelectorAll(".hello")) hello.remove();
+  bubble(title, true);
+  send({ text: title, option_id });
+};
+$("new").onclick = () => $("ask").showModal();
+$("no").onclick = () => $("ask").close();
+$("yes").onclick = () => {
+  $("ask").close();
+  stopPlaying();
+  if (recording) recording.stop(false);
+  waId = newId();
+  finished = null;
+  refresh().then(showHello).catch(() => setState("idle", "unreachable"));
+};
+// Say so when the app is stopped: this page stays open, but nothing works, "My plan" included.
+setInterval(async () => {
+  const up = await fetch("/health").then((r) => r.ok, () => false);
+  const stopped = $("progress").classList.contains("stopped");
+  if (up === !stopped) return;
+  $("progress").classList.toggle("stopped", !up);
+  $("plan").disabled = $("planWide").disabled = !up;
+  if (up) refresh().catch(() => {});
+  else $("progress").textContent = T.stopped;
+}, 3000);
+// Shows the languages to a new user. A returning one carries on where she stopped.
+setLanguage("");
+refresh().then(async (s) => {
+  if (!s.language) return showHello();
+  await showHistory().catch(() => {});
+  if (!$("log").children.length) bubble(T.back);
+  setState("idle");
+}).catch(() => setState("idle", "unreachable"));
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Daily reminders (plan §6.12): asks the backend to send due-date reminders, nudges and
+# "a rule changed" notices. The backend does the work; this job only calls it.
+#
+# Repository settings → Secrets and variables → Actions:
+#   secrets:   CRON_SECRET  (the same value as CRON_SECRET on the backend)
+#   variables: BACKEND_URL  (e.g. https://udyamsaathi.onrender.com, no trailing slash)
+name: Reminders
+
+on:
+  schedule:
+    - cron: "30 4 * * *"   # every day 04:30 UTC (10:00 IST)
+  workflow_dispatch:        # the "Run workflow" button
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call POST /cron/reminders
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+        run: |
+          if [ -z "$BACKEND_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Set the BACKEND_URL variable and the CRON_SECRET secret first." >&2
+            exit 1
+          fi
+          # A sleeping free Render server can take a minute to wake up: wake it first, so
+          # the reminder call itself isn't retried (a retry is safe anyway: no duplicates).
+          curl --silent --show-error --retry 5 --retry-delay 20 --retry-all-errors \
+               --max-time 90 --output /dev/null "$BACKEND_URL/health"
+          curl --silent --show-error --fail-with-body --max-time 120 -X POST \
+               -H "X-Cron-Secret: $CRON_SECRET" "$BACKEND_URL/cron/reminders"
+          echo

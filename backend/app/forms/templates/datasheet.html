@@ -1,0 +1,33 @@
+<html><body>
+<h1>{{ title|s }}</h1>
+<p><b>{{ heading|s }}</b></p>
+<p>{{ intro|s }}</p>
+{% if unverified %}<p class="warn">⚠ {{ unverified|s }}</p>{% endif %}
+<p class="warn">{{ you_submit|s }}</p>
+
+<table class="fields">
+<tr><th>{{ col_field|s }}</th><th>{{ col_value|s }}</th><th>{{ col_tip|s }}</th></tr>
+{% for r in rows %}
+<tr>
+  <td class="f">{{ r.label|s }}</td>
+  <td class="v">{% if r.private %}<span class="private">{{ private_text|s }}</span>
+    {% elif r.value %}{{ r.value|s }}
+    {% elif r.need %}<span class="need">{{ you_need|s }} {{ r.need|s }}</span>
+    {% endif %}</td>
+  <td class="tip">{{ (r.tip or "")|s }}</td>
+</tr>
+{% endfor %}
+</table>
+
+{% if docs %}
+<h2>{{ docs_heading|s }}</h2>
+<ul>{% for d in docs %}<li>{{ d|s }}</li>{% endfor %}</ul>
+{% endif %}
+
+<h2>{{ steps_heading|s }}</h2>
+<ol>{% for st in steps %}<li>{{ st|s }}</li>{% endfor %}</ol>
+<p><b>{{ portal_url }}</b></p>
+
+<p class="small">{{ source|s }}</p>
+<p class="small">{{ made_on|s }}</p>
+</body></html>

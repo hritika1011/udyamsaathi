@@ -1,0 +1,30 @@
+/* Datasheet styles. PyMuPDF's HTML engine: no flexbox, grid or % widths; use pt. */
+@font-face { font-family: NotoSans; src: url(NotoSans-Regular.ttf); }
+@font-face { font-family: NotoSans; src: url(NotoSans-Bold.ttf); font-weight: bold; }
+@font-face { font-family: NotoKn; src: url(NotoSansKannada-Regular.ttf); }
+@font-face { font-family: NotoKn; src: url(NotoSansKannada-Bold.ttf); font-weight: bold; }
+@font-face { font-family: NotoHi; src: url(NotoSansDevanagari-Regular.ttf); }
+@font-face { font-family: NotoHi; src: url(NotoSansDevanagari-Bold.ttf); font-weight: bold; }
+
+body { font-family: NotoSans; font-size: 9pt; color: #1a1a1a; margin: 0; }
+.kn { font-family: NotoKn; }
+.hi { font-family: NotoHi; }
+
+h1 { font-size: 16pt; margin: 0 0 2pt 0; }
+h2 { font-size: 11pt; margin: 10pt 0 4pt 0; color: #0b5d3b; }
+p { margin: 0 0 4pt 0; }
+.small { font-size: 7.5pt; color: #555555; }
+.warn { border: 1pt solid #b45309; padding: 4pt; margin: 4pt 0; }
+
+/* The page is 595pt wide with 36pt margins: 523pt for the content. */
+table { border-collapse: collapse; }
+table.fields { width: 523pt; }
+table.fields td, table.fields th { border: 0.6pt solid #999999; padding: 3pt;
+  vertical-align: top; text-align: left; }
+table.fields th { font-size: 8.5pt; color: #0b5d3b; border-bottom: 1.2pt solid #0b5d3b; }
+td.f { width: 150pt; font-weight: bold; }
+td.v { width: 170pt; }
+td.tip { width: 175pt; font-size: 8pt; color: #333333; }
+.need { color: #8a4b00; }
+.private { color: #9b1c1c; font-weight: bold; }
+li { margin-bottom: 2pt; }

@@ -1,0 +1,9 @@
+.venv
+**/__pycache__
+.pytest_cache
+.dryrun_media
+tests
+knowledge/raw
+knowledge/local_index.json
+.env
+.env.*

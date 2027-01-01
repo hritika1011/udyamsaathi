@@ -1,0 +1,35 @@
+{#- A product label. Every value goes through the `s` filter (escape + font per script). -#}
+<table class="label"><tr><td class="label">
+  <table class="head"><tr>
+    <td class="name">{{ d.product_name | s }}
+      {%- if d.product_name_local %}<br><span class="local">{{ d.product_name_local | s }}</span>{% endif %}</td>
+    {%- if symbol %}
+    <td class="mark">
+      <table class="symbol" style="border-color: {{ symbol.color }}"><tr>
+        <td style="color: {{ symbol.color }}">{{ symbol.glyph }}</td></tr></table>
+      <div class="marktext">{{ symbol.text | s }}</div>
+    </td>
+    {%- endif %}
+  </tr></table>
+  <hr>
+  {%- if d.ingredients %}
+  <p><span class="cap">{{ ingredients_caption | s }}:</span> {{ d.ingredients | join(", ") | s }}</p>
+  {%- endif %}
+  {%- if rows %}
+  <table class="facts">
+    {%- for key, value in rows %}
+    <tr><td class="k">{{ key | s }}</td><td>{{ value | s }}</td></tr>
+    {%- endfor %}
+  </table>
+  {%- endif %}
+  {%- for key, value in extras %}
+  <p class="small"><span class="cap">{{ key | s }}:</span> {{ value | s }}</p>
+  {%- endfor %}
+  {%- if d.manufacturer_name_address %}
+  <p class="small"><span class="cap">{{ manufacturer_caption | s }}:</span> {{ d.manufacturer_name_address | s }}</p>
+  {%- endif %}
+  {%- if d.customer_care_contact %}
+  <p class="small"><span class="cap">{{ care_caption | s }}:</span> {{ d.customer_care_contact | s }}</p>
+  {%- endif %}
+  <div class="draft">{{ draft | s }}</div>
+</td></tr></table>

@@ -1,0 +1,37 @@
+/* Label styles. PyMuPDF's HTML engine supports a CSS subset: no flexbox, grid,
+   inline-block or border-radius, so the layout uses tables. */
+@font-face { font-family: NotoSans; src: url(NotoSans-Regular.ttf); }
+@font-face { font-family: NotoSans; src: url(NotoSans-Bold.ttf); font-weight: bold; }
+@font-face { font-family: NotoKn; src: url(NotoSansKannada-Regular.ttf); }
+@font-face { font-family: NotoKn; src: url(NotoSansKannada-Bold.ttf); font-weight: bold; }
+@font-face { font-family: NotoHi; src: url(NotoSansDevanagari-Regular.ttf); }
+@font-face { font-family: NotoHi; src: url(NotoSansDevanagari-Bold.ttf); font-weight: bold; }
+
+body { font-family: NotoSans; font-size: 8pt; color: #1a1a1a; margin: 0; }
+.kn { font-family: NotoKn; }
+.hi { font-family: NotoHi; }
+
+/* The page is 288pt wide with 10pt margins: 268pt for the label, 250pt inside it. */
+table.label { width: 268pt; }
+td.label { border: 1.5pt solid #1a1a1a; padding: 6pt; }
+.head { width: 250pt; }
+.facts { width: 250pt; }
+table { border-collapse: collapse; }
+/* Widths must be in pt: the engine ignores % widths on cells. */
+td { vertical-align: top; }
+
+.head td.name { font-size: 15pt; font-weight: bold; line-height: 1.15; }
+.head .local { font-size: 12pt; font-weight: bold; color: #333333; }
+.head td.mark { width: 34pt; text-align: center; }
+.symbol { width: 18pt; border: 1.5pt solid; }
+.symbol td { text-align: center; font-size: 11pt; line-height: 1; padding: 1pt; }
+.marktext { font-size: 6pt; }
+
+hr { border: 0; border-top: 0.75pt solid #999999; margin: 4pt 0; }
+p { margin: 3pt 0; }
+.cap { font-weight: bold; }
+.facts td { border-bottom: 0.5pt solid #cccccc; padding: 2pt 0; }
+.facts td.k { width: 130pt; font-weight: bold; padding-right: 4pt; }
+.small { font-size: 7pt; }
+.draft { margin-top: 5pt; font-size: 6.5pt; color: #b00020; text-align: center;
+         border-top: 0.75pt dashed #b00020; padding-top: 3pt; }

@@ -1,0 +1,58 @@
+# Render Blueprint for the backend (docs/DEPLOY.md). Render → New → Blueprint → this repo.
+# Free plan: the server sleeps after ~15 min without traffic and takes ~1 min to wake.
+# `sync: false` = Render asks you for the value once; it is never stored in this file.
+services:
+  - type: web
+    name: udyamsaathi
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DRY_RUN
+        value: "false"
+      - key: APP_BASE_URL
+        sync: false   # this service's own URL, e.g. https://udyamsaathi.onrender.com
+      - key: WEB_BASE_URL
+        sync: false   # the Vercel page, e.g. https://udyamsaathi.vercel.app
+      - key: CRON_SECRET
+        generateValue: true   # copy it into the GitHub secret CRON_SECRET
+      - key: WA_GRAPH_VERSION
+        value: v26.0
+      - key: WA_PHONE_NUMBER_ID
+        sync: false
+      - key: WA_ACCESS_TOKEN
+        sync: false
+      - key: WA_APP_SECRET
+        sync: false
+      - key: WA_VERIFY_TOKEN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false
+      - key: GEMINI_EMBED_MODEL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        sync: false
+      - key: GROQ_STT_MODEL
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false   # Supabase "Session pooler" URL (Render has no IPv6)
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: TEAM_ALERT_TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TEAM_ALERT_CHAT_ID
+        sync: false
+      - key: WA_REMINDER_TEMPLATE
+        sync: false
